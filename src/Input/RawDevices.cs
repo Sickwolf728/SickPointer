@@ -69,7 +69,7 @@ internal static class RawDevices
             string id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{i.Kind}:{path}")))[..24];
             int vid = path.IndexOf("VID_", StringComparison.Ordinal);
             string tag = vid >= 0 && vid + 8 <= path.Length ? "USB " + path.Substring(vid + 4, 4)
-                : path.Contains("ACPI") ? "内置" : "HID";
+                : path.Contains("ACPI") ? T("InternalDevice") : "HID";
             devices.Add(new(i.Hwnd, (DeviceKind)i.Kind, id, $"{tag}  ·  {id[..4]}"));
         }
         return devices;

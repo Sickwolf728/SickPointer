@@ -36,6 +36,7 @@ internal static partial class Checks
             }
             if (args is ["--pad", _, _, _, _, _, _])
             {
+                TextCatalog.Use(Environment.GetEnvironmentVariable("SP_PAD_LANGUAGE") ?? "zh");
                 var n = args.Skip(1).Select(int.Parse).ToArray();
                 // Simulate a second top-level input indicator belonging to
                 // the pad process. It must never be selected as the canvas.
@@ -48,6 +49,7 @@ internal static partial class Checks
             foreach (var s in Screen.AllScreens) Console.WriteLine($"   {s.DeviceName} {s.Bounds}");
             if (args.Length == 0 || args.Contains("unit")) Unit();
             if (args.Contains("cursors")) Cursors();
+            if (args.Contains("languages")) Languages(args.Contains("animation"));
             if (args.Contains("multi")) Multi();
             if (args.Contains("multisdk")) MultiplePads(args.Contains("--example") ? args[Array.IndexOf(args, "--example") + 1] : "sdk/practice.cjs");
             if (args.Contains("multilinks")) MultiplePanel();
@@ -59,7 +61,14 @@ internal static partial class Checks
             if (args.Contains("workspace")) Workspace();
             if (args.Contains("motion")) Motion();
             if (args.Contains("edges")) RoutedEdges(new CursorLibrary(new(CursorStore.UserDirectory)).Styles());
-            if (args.Contains("packaged")) Packaged(args[Array.IndexOf(args, "packaged") + 1]);
+            if (args.Contains("packaged"))
+            {
+                foreach (var code in TextCatalog.Names.Keys)
+                {
+                    TextCatalog.Use(code);
+                    Packaged(args[Array.IndexOf(args, "packaged") + 1]);
+                }
+            }
             Console.WriteLine($"OK {count} assertions");
             return 0;
         }

@@ -29,14 +29,14 @@ internal sealed class ThemeEditor : Window
             .WorkingArea.Height / VisualTreeHelper.GetDpi(parent).DpiScaleY - 35);
         FontFamily = parent.FontFamily; FontSize = 14;
         Foreground = parent.Foreground; Background = parent.Background;
-        Title = saved == null ? "新建指针方案" : "编辑我的指针方案";
+        Title = saved == null ? T("CreateScheme") : T("EditMyScheme");
         var root = new DockPanel();
         root.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = parent.FindResource("LibraryScroll");
         Content = new Border { Child = root, Padding = new Thickness(22, 18, 22, 18), Background = Background };
         var heading = new StackPanel();
-        heading.Children.Add(new TextBlock { Text = "方案名称", Style = (Style)parent.FindResource("Label") });
-        string proposed = "我的方案";
-        for (int i = 2; parent.ThemeNameTaken(null, proposed); i++) proposed = $"我的方案 {i}";
+        heading.Children.Add(new TextBlock { Text = T("SchemeName"), Style = (Style)parent.FindResource("Label") });
+        string proposed = T("MyScheme");
+        for (int i = 2; parent.ThemeNameTaken(null, proposed); i++) proposed = T("MyNumberedScheme", i);
         title = new TextBox
         {
             Text = saved?.Name ?? proposed,
@@ -51,21 +51,21 @@ internal sealed class ThemeEditor : Window
         heading.Children.Add(title);
         heading.Children.Add(new TextBlock
         {
-            Text = "可混合不同方案的图案。下拉列表先显示本套，其余按文件名排序。未设置时沿用正常选择。",
+            Text = T("SchemeGuide"),
             Style = (Style)parent.FindResource("Hint"),
             Margin = new Thickness(0, 0, 0, 7)
         });
         DockPanel.SetDock(heading, Dock.Top);
         root.Children.Add(heading);
         var controls = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 13, 0, 0) };
-        var cancel = new WpfButton { Content = "取消", IsCancel = true, Style = (Style)parent.FindResource(typeof(WpfButton)), Margin = new Thickness(0, 0, 9, 0) };
-        var save = new WpfButton { Content = "保存方案", IsDefault = true, Style = (Style)parent.FindResource("Primary") };
+        var cancel = new WpfButton { Content = T("Cancel"), IsCancel = true, Style = (Style)parent.FindResource(typeof(WpfButton)), Margin = new Thickness(0, 0, 9, 0) };
+        var save = new WpfButton { Content = T("SaveScheme"), IsDefault = true, Style = (Style)parent.FindResource("Primary") };
         save.Click += (_, _) =>
         {
             if (PackName.Length == 0) { title.Focus(); return; }
             if (parent.ThemeNameTaken(saved?.Id, PackName))
             {
-                MessageBox.Show(this, "这个名称已经在指针库中，请换一个名称。", "编辑方案");
+                MessageBox.Show(this, T("DuplicateName"), T("EditScheme"));
                 title.Focus(); return;
             }
             DialogResult = true;
@@ -84,10 +84,10 @@ internal sealed class ThemeEditor : Window
         foreach (var asset in theme.Entries.Select(e => e.Asset)
             .Concat(parent.EditorCatalog.Themes[0].Entries.Select(e => e.Asset)).Concat(parent.EditorCatalog.Unique).DistinctBy(a => a.Id))
         {
-            string group = inPack.Contains(asset.Id) ? "本套" : sources.GetValueOrDefault(asset.Id, "本机");
-            options.Add(new FileChoice($"{asset.Name}  ·  {group}" + (asset.Animated ? "  ·  动态" : ""), asset, preview));
+            string group = inPack.Contains(asset.Id) ? T("ThisScheme") : sources.GetValueOrDefault(asset.Id, T("Local"));
+            options.Add(new FileChoice($"{asset.Name}  ·  {group}" + (asset.Animated ? T("AnimatedSuffix") : ""), asset, preview));
         }
-        var optional = new List<FileChoice> { new("沿用正常选择", null, preview) };
+        var optional = new List<FileChoice> { new(T("UseNormal"), null, preview) };
         optional.AddRange(options);
         foreach (var role in CursorRoles.All)
         {
@@ -95,7 +95,7 @@ internal sealed class ThemeEditor : Window
             var panel = new DockPanel { Margin = new Thickness(0, 2, 12, 2) };
             var image = new Image { Width = 33, Height = 33, Margin = new Thickness(7, 0, 15, 0) };
             panel.Children.Add(image);
-            panel.Children.Add(new TextBlock { Text = role.Label(), Width = 112, VerticalAlignment = VerticalAlignment.Center });
+            panel.Children.Add(new TextBlock { Text = role.Label(), Width = 152, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
             var choices = role == CursorRole.Arrow ? options : optional;
             var box = pickers[role] = new ComboBox
             {

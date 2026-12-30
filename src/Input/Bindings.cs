@@ -70,8 +70,8 @@ internal sealed class Bindings
             var device = Lookup(i, devices);
             if (device == null || !routes.TryAdd(device.Handle, i))
             {
-                string input = i % 2 == 0 ? "鼠标" : "键盘";
-                error = $"请检查 {Seat.Name(seat)} 的{input}绑定，设备需要在线且不能共用。";
+                string input = i % 2 == 0 ? T("Mouse") : T("Keyboard");
+                error = T("CheckPairing", Seat.Name(seat), input);
                 return false;
             }
         }

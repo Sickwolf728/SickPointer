@@ -20,9 +20,14 @@ try {
     $sdk=Join-Path $destination 'sdk'
     New-Item -Path $sdk -ItemType Directory -Force | Out-Null
     Copy-Item -LiteralPath .\sdk\pointer.cjs,.\sdk\practice.cjs,.\sdk\接入说明.md -Destination $sdk -Force
-    Copy-Item -LiteralPath .\docs\快速开始.txt -Destination $destination -Force
+    Copy-Item -LiteralPath .\docs\快速开始.txt,.\docs\START.txt -Destination $destination -Force
+    $guides=Join-Path $destination 'docs'
+    foreach ($language in @('en','ja','ko','es')) {
+        $folder=New-Item -Path (Join-Path $guides $language) -ItemType Directory -Force
+        Copy-Item -LiteralPath ".\docs\$language\QUICKSTART.txt",".\docs\$language\SDK.md" -Destination $folder.FullName -Force
+    }
     $zip=Join-Path $root "SickPointer-win-x64-$out.zip"
-    $files=@($binary,$sdk,(Join-Path $destination '快速开始.txt'))
+    $files=@($binary,$sdk,$guides,(Join-Path $destination '快速开始.txt'),(Join-Path $destination 'START.txt'))
     if ($SelfContained) {
         $notices=Join-Path $destination 'runtime-notices'
         New-Item -Path $notices -ItemType Directory -Force | Out-Null

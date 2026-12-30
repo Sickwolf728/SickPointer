@@ -7,6 +7,8 @@ internal static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        var preference = new LanguagePreference(CursorStore.UserDirectory);
+        TextCatalog.Use(args is ["--pad", ..] ? Environment.GetEnvironmentVariable("SP_PAD_LANGUAGE") : preference.Read());
         Forms.Application.EnableVisualStyles();
         Forms.Application.SetCompatibleTextRenderingDefault(false);
         if (args is ["--pad", _, _, _, _, _, _] && args.Skip(1).All(s => int.TryParse(s, out _)))
@@ -20,16 +22,16 @@ internal static class Program
         using var single = new Mutex(true, @"Local\SickPointer.Panel.v1", out var owns);
         if (!owns)
         {
-            MessageBox.Show("控制台已在运行。请从任务栏打开，在“独立鼠标”或“实体键鼠”里继续添加。", "SICK Pointer", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(T("AlreadyRunning"), "SICK Pointer", MessageBoxButton.OK, MessageBoxImage.Information);
             return 0;
         }
         try
         {
             var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-            var panel = new PanelWindow();
+            var panel = new PanelWindow(Bindings.Load(), RawDevices.List, true, languagePreference: preference);
             app.DispatcherUnhandledException += (_, e) =>
             {
-                panel.Halt("应用发生异常，已停止输入");
+                (app.MainWindow as PanelWindow)?.Halt(T("AppError"));
                 MessageBox.Show(e.Exception.Message, "SICK Pointer", MessageBoxButton.OK, MessageBoxImage.Error);
                 e.Handled = true;
             };

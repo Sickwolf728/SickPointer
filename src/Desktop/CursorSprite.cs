@@ -86,7 +86,7 @@ internal sealed class CursorSprite : Forms.Form, IPointerView
         if ((!shown || dpi != attributes.Dpi) && Win.GetDpiForWindow(Handle) != dpi &&
             !Win.SetWindowPos(Handle, 0, dest.X, dest.Y, frame.Width, frame.Height,
                 Win.NoActivate | Win.NoOwnerZOrder | Win.NoZOrder))
-            throw new InvalidOperationException("无法定位指针图层");
+            throw new InvalidOperationException(T("LayerLocate"));
         attributes = (role, down, dpi);
         bool update = !ReferenceEquals(frame, displayed);
         if (shown && !update && last == dest) return;
@@ -102,7 +102,7 @@ internal sealed class CursorSprite : Forms.Form, IPointerView
             try
             {
                 if (!UpdateLayeredWindow(Handle, 0, ref dest, ref size, src, ref zero, 0, ref blend, 2))
-                    throw new InvalidOperationException("指针图层不可用");
+                    throw new InvalidOperationException(T("LayerMissing"));
             }
             finally { SelectObject(src, prev); DeleteObject(bitmap); DeleteDC(src); }
         }
@@ -111,11 +111,11 @@ internal sealed class CursorSprite : Forms.Form, IPointerView
         if (!shown)
         {
             if (!Win.SetWindowPos(Handle, -1, dest.X, dest.Y, 0, 0, Win.NoActivate | Win.NoSize | Win.Show | Win.NoOwnerZOrder))
-                throw new InvalidOperationException("无法显示指针图层");
+                throw new InvalidOperationException(T("LayerDisplay"));
         }
         else if (!update && !MoveLayer(Handle, 0, ref dest, 0, 0, 0, 0, 0, 0) &&
             !Win.SetWindowPos(Handle, 0, dest.X, dest.Y, 0, 0, Win.NoActivate | Win.NoSize | Win.NoZOrder))
-            throw new InvalidOperationException("无法移动指针图层");
+            throw new InvalidOperationException(T("LayerMove"));
         last = dest;
         displayed = frame;
         shown = true;

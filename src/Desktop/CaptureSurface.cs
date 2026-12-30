@@ -29,7 +29,7 @@ internal sealed class CaptureSurface : Forms.Form
         BackColor = Drawing.Color.Black;
         Opacity = 1.0 / 255;
         TopMost = true;
-        Text = "SICK Pointer · 实体键鼠模式 · Esc 退出";
+        Text = T("WorkspaceTitle");
         span = Forms.SystemInformation.VirtualScreen;
         Bounds = span;
     }
@@ -44,10 +44,10 @@ internal sealed class CaptureSurface : Forms.Form
         Win.SetWindowPos(Handle, -1, span.X, span.Y, span.Width, span.Height, Win.Show);
         Activate();
         if (Win.GetForegroundWindow() != Handle)
-            throw new InvalidOperationException("没有获得工作区焦点，请在控制台前台启动，等待所有窗口就绪。");
+            throw new InvalidOperationException(T("WorkspaceFocus"));
         if (!Win.GetWindowRect(Handle, out var got) || got.Bounds != span)
-            throw new InvalidOperationException("无法完整覆盖桌面，请检查显示器布局后重试。");
-        if (!RawDevices.Workspace(Handle)) throw new InvalidOperationException("注册实体输入失败。");
+            throw new InvalidOperationException(T("WorkspaceCoverage"));
+        if (!RawDevices.Workspace(Handle)) throw new InvalidOperationException(T("RegisterFailed"));
         active = true;
         Win.SetCursor(0);
     }
@@ -56,14 +56,14 @@ internal sealed class CaptureSurface : Forms.Form
     {
         if (!active) return;
         long now = Environment.TickCount64;
-        if (bothSince != 0 && now - bothSince >= 1200) { stop("已通过鼠标退出实体键鼠模式"); return; }
+        if (bothSince != 0 && now - bothSince >= 1200) { stop(T("MouseExit")); return; }
         router.TickKeys(now);
     }
     internal void Accept(Packet p)
     {
         if (!active || Win.GetForegroundWindow() != Handle) return;
         if (p.Kind == DeviceKind.Keyboard && !p.IsUp && p.Vk is 27 or 123)
-        { stop("已退出实体键鼠模式"); return; }
+        { stop(T("WorkspaceExit")); return; }
         if (!router.Assigned(p.Device)) return;
         if (p.Kind == DeviceKind.Mouse && (p.Flags & 15) != 0)
         {
@@ -93,11 +93,11 @@ internal sealed class CaptureSurface : Forms.Form
             {
                 if (RawDevices.Read(m.LParam) is { } p) Accept(p);
             }
-            if (m.Msg == Win.KeyDown && m.WParam is 27 or 123) stop("已退出实体键鼠模式");
-            if (m.Msg == Win.DeviceChange && m.WParam == 2 && router.Assigned(m.LParam)) stop("已绑定的设备断开，实体键鼠模式已停止");
-            if (m.Msg is 0x1C or 0x06 && (m.WParam & 65535) == 0) stop("工作区失去前台，已停止分流");
-            if (m.Msg is Win.DisplayChange or 0x02E0) stop("显示配置发生变化，已停止分流");
-            if (m.Msg == 0x10) { stop("已退出实体键鼠模式"); return; }
+            if (m.Msg == Win.KeyDown && m.WParam is 27 or 123) stop(T("WorkspaceExit"));
+            if (m.Msg == Win.DeviceChange && m.WParam == 2 && router.Assigned(m.LParam)) stop(T("DeviceDisconnected"));
+            if (m.Msg is 0x1C or 0x06 && (m.WParam & 65535) == 0) stop(T("FocusLost"));
+            if (m.Msg is Win.DisplayChange or 0x02E0) stop(T("DisplayChanged"));
+            if (m.Msg == 0x10) { stop(T("WorkspaceExit")); return; }
         }
         base.WndProc(ref m); // DefWindowProc releases foreground WM_INPUT resources.
     }

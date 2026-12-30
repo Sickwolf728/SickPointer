@@ -42,7 +42,7 @@ internal sealed class CursorStore
     internal string FileFor(SavedAsset file)
     {
         if (file.Hash is not { Length: 64 } || !file.Hash.All(char.IsAsciiHexDigit) || file.Extension is not (".cur" or ".ani"))
-            throw new InvalidDataException("指针库文件名无效。");
+            throw new InvalidDataException(T("InvalidCatalogName"));
         return Path.Combine(directory ?? "", "PointerFiles", file.Hash + file.Extension);
     }
 
@@ -50,13 +50,13 @@ internal sealed class CursorStore
         InvalidDataException or ArgumentException or NotSupportedException or JsonException or
         System.Security.SecurityException or ExternalException or OutOfMemoryException or FormatException or System.Xml.XmlException;
 
-    T? Read<T>(string name)
+    TValue? Read<TValue>(string name)
     {
         if (directory == null) return default;
         string path = Path.Combine(directory, name);
         if (!File.Exists(path)) return default;
-        if (new FileInfo(path).Length > 8 * 1024 * 1024) throw new InvalidDataException("指针库目录过大。");
-        return JsonSerializer.Deserialize<T>(File.ReadAllBytes(path), Json);
+        if (new FileInfo(path).Length > 8 * 1024 * 1024) throw new InvalidDataException(T("CatalogLarge"));
+        return JsonSerializer.Deserialize<TValue>(File.ReadAllBytes(path), Json);
     }
     internal PointerSettings Settings()
     {
@@ -105,19 +105,19 @@ internal sealed class CursorStore
             SettingsError = false;
         }
         var serialized = JsonSerializer.SerializeToUtf8Bytes(data, Json);
-        if (serialized.Length > 8 * 1024 * 1024) throw new InvalidDataException("指针库目录过大。");
+        if (serialized.Length > 8 * 1024 * 1024) throw new InvalidDataException(T("CatalogLarge"));
         AtomicWrite(path, serialized);
     }
     internal void SaveIndex(IEnumerable<string> files)
     {
         if (directory == null) return;
         var data = JsonSerializer.SerializeToUtf8Bytes(files.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), Json);
-        if (data.Length > 8 * 1024 * 1024) throw new InvalidDataException("扫描结果过大。");
+        if (data.Length > 8 * 1024 * 1024) throw new InvalidDataException(T("ScanLarge"));
         AtomicWrite(Path.Combine(directory, IndexFile), data);
     }
     internal void Copy(SavedAsset file, byte[] data)
     {
-        if (directory == null) throw new InvalidOperationException("未配置指针库目录。");
+        if (directory == null) throw new InvalidOperationException(T("CatalogMissing"));
         string path = FileFor(file);
         if (File.Exists(path) && new FileInfo(path).Length == data.Length && CursorAsset.Hash(CursorFile.Read(path)) == file.Hash) return;
         AtomicWrite(path, data);

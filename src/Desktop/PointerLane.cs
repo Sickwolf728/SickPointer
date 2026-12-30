@@ -61,11 +61,11 @@ internal sealed class PointerLane : IDisposable
         {
             Cancel();
             view.Hide();
-            return Refuse("目标已关闭、最小化或不可用", true);
+            return Refuse(T("TargetGone"), true);
         }
         if (Bounds != r)
         {
-            if (Buttons != 0) { Cancel(); return Refuse("拖动时窗口发生变化，已停止", true); }
+            if (Buttons != 0) { Cancel(); return Refuse(T("DragWindowChanged"), true); }
             Bounds = r;
             dpi = Math.Max(Win.GetDpiForWindow(Target.Handle), 96);
             SetPoint(px, py);
@@ -78,7 +78,7 @@ internal sealed class PointerLane : IDisposable
             Cancel();
             Suspended = true;
             view.Hide();
-            return Refuse("目标正在前台，已让出控制权");
+            return Refuse(T("ForegroundYield"));
         }
         Suspended = false;
         Error = "";
@@ -125,34 +125,34 @@ internal sealed class PointerLane : IDisposable
         h = 0;
         if (!Win.VisibleAt(Target.Handle, ScreenPoint, ignored))
         {
-            if (Buttons != 0) { Cancel(); return Refuse("拖动路径被遮挡，已停止", true); }
-            return Refuse("当前位置被遮挡");
+            if (Buttons != 0) { Cancel(); return Refuse(T("DragObstructed"), true); }
+            return Refuse(T("Obstructed"));
         }
         h = held != 0 ? held : Win.ChildAt(Target.Handle, ScreenPoint);
         if (!Target.Contains(h) || !Win.IsWindowEnabled(h) || !Win.IsWindowVisible(h))
-            return Refuse("控件不可用", held != 0);
+            return Refuse(T("ControlUnavailable"), held != 0);
         return true;
     }
     bool Post(nint h, uint msg, nint w, nint l)
     {
         if (!Target.Contains(h) || !Win.PostMessage(h, msg, w, l))
-            return Refuse("窗口没有接受输入，请确认两边以普通权限运行", true);
+            return Refuse(T("InputRejected"), true);
         Count++;
         return true;
     }
     bool Mouse(nint h, uint msg, int state)
     {
         Point p = ScreenPoint;
-        if (!Win.ScreenToClient(h, ref p)) return Refuse("控件位置已变化", true);
+        if (!Win.ScreenToClient(h, ref p)) return Refuse(T("ControlMoved"), true);
         return Post(h, msg, state, Win.Pack(p.X, p.Y));
     }
 
     internal bool Move(double x, double y, bool relative = false)
     {
-        if (!double.IsFinite(x) || !double.IsFinite(y)) return Refuse("坐标无效");
+        if (!double.IsFinite(x) || !double.IsFinite(y)) return Refuse(T("InvalidPoint"));
         if (!Refresh()) return false;
         if (!relative && (x < 0 || y < 0 || x > Bounds.Width - 1 || y > Bounds.Height - 1))
-            return Refuse("坐标超出客户区");
+            return Refuse(T("PointOutside"));
         SetPoint(relative ? px + x : x, relative ? py + y : y);
         if (!Receiver(out nint h)) { view.Hide(); return false; }
         if (hover != h && Target.Contains(hover)) Win.PostMessage(hover, Win.MouseLeave, 0, 0);
@@ -165,7 +165,7 @@ internal sealed class PointerLane : IDisposable
     internal bool Press(Button button)
     {
         if (!Refresh() || !Receiver(out nint h)) return false;
-        if ((Buttons & (int)button) != 0) return Refuse("按键已按下");
+        if ((Buttons & (int)button) != 0) return Refuse(T("AlreadyDown"));
         var now = Environment.TickCount64;
         var p = ScreenPoint;
         bool dbl = lastReceiver == h && lastButton == button && now - lastTime <= Win.GetDoubleClickTime()
@@ -199,7 +199,7 @@ internal sealed class PointerLane : IDisposable
 
     internal bool Release(Button button)
     {
-        if ((Buttons & (int)button) == 0) return Refuse("按键未按下");
+        if ((Buttons & (int)button) == 0) return Refuse(T("NotDown"));
         if (!Refresh() || !Receiver(out var h)) return false;
         int state = Buttons & ~(int)button;
         if (!Mouse(h, UpMessage(button), state)) return false;
@@ -212,7 +212,7 @@ internal sealed class PointerLane : IDisposable
 
     internal bool Scroll(int delta, bool horizontal = false)
     {
-        if (delta is 0 or > 32767 or < -32768) return Refuse("滚动值无效");
+        if (delta is 0 or > 32767 or < -32768) return Refuse(T("InvalidWheel"));
         if (!Refresh() || !Receiver(out var h)) return false;
         var p = ScreenPoint;
         return Post(h, horizontal ? Win.HWheel : Win.Wheel, Win.Pack(Buttons, delta), Win.Pack(p.X, p.Y));
@@ -229,13 +229,13 @@ internal sealed class PointerLane : IDisposable
             return Post(k.H, Win.KeyUp, s.Vk, k.L | unchecked((int)0xc0000000));
         }
         if (!Target.Contains(keyboard) || !Win.IsWindowVisible(keyboard) || !Win.IsWindowEnabled(keyboard))
-            return Refuse("先点击需要输入的位置");
+            return Refuse(T("ClickBeforeTyping"));
         var anchor = new Point(Bounds.Left + keyboardAnchor.X, Bounds.Top + keyboardAnchor.Y);
         if (!Bounds.Contains(anchor) || !Win.VisibleAt(Target.Handle, anchor, ignored) || Win.ChildAt(Target.Handle, anchor) != keyboard)
         {
             ReleaseKeys();
             keyboard = 0;
-            return Refuse("输入位置被遮挡或已移动，请再次点击");
+            return Refuse(T("ClickAgain"));
         }
         var lparam = (nint)(1 | (s.Scan << 16) | (s.Extended ? 1 << 24 : 0));
         if (s.Character != 0)

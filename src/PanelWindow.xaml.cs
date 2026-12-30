@@ -9,7 +9,7 @@ namespace SickPointer;
 internal sealed class Choice
 {
     internal WindowTarget? Target { get; init; }
-    public override string ToString() => Target?.ToString() ?? "新建练习窗口";
+    public override string ToString() => Target?.ToString() ?? T("NewPad");
 }
 
 public partial class PanelWindow : Window
@@ -34,14 +34,17 @@ public partial class PanelWindow : Window
     int movement;
     long until;
 
-    public PanelWindow() : this(Bindings.Load(), RawDevices.List, true) { }
-    internal PanelWindow(Bindings bindings, Func<List<PhysicalDevice>> enumerate, bool persist, CursorStore? cursorStore = null)
+    public PanelWindow() : this(Bindings.Load(), RawDevices.List, true, languagePreference: new(CursorStore.UserDirectory)) { }
+    internal PanelWindow(Bindings bindings, Func<List<PhysicalDevice>> enumerate, bool persist, CursorStore? cursorStore = null,
+        LanguagePreference? languagePreference = null)
     {
-        pointers = new(cursorStore ?? new CursorStore(persist ? CursorStore.UserDirectory : null));
+        store = cursorStore ?? new CursorStore(persist ? CursorStore.UserDirectory : null);
+        pointers = new(store);
         config = bindings;
         this.enumerate = enumerate;
         saveSettings = persist;
         InitializeComponent();
+        InitializeLanguages(languagePreference);
         Speed.Value = config.Speed;
         KeyPointer.IsChecked = config.KeyPointerB;
         foreach (var seat in config.Seats) BuildSeat(seat);
@@ -52,10 +55,10 @@ public partial class PanelWindow : Window
         feedback.Tick += (_, _) =>
         {
             UpdateLinkStatus();
-            if (learning >= 0 && Environment.TickCount64 - since > 10000) CancelLearn("配对已超时，请重试");
+            if (learning >= 0 && Environment.TickCount64 - since > 10000) CancelLearn(T("PairTimeout"));
             else if (session != null && Environment.TickCount64 > until) Info.Text = session.Status;
         };
-        Deactivated += (_, _) => { EndKeys(); if (learning >= 0) CancelLearn("控制台离开前台，已取消配对"); };
+        Deactivated += (_, _) => { EndKeys(); if (learning >= 0) CancelLearn(T("PairFocusLost")); };
         PreviewKeyUp += (_, e) => ControlKey(e, true);
         PreviewMouseDown += (_, e) => { if (!ControlKeys.IsMouseOver) EndKeys(); };
         Closing += (_, _) =>
@@ -74,8 +77,8 @@ public partial class PanelWindow : Window
             { libraryWork.Cancel(); e.Handled = true; return; }
             if (e.Key == System.Windows.Input.Key.Escape && (session != null || busy || learning >= 0))
             {
-                if (learning >= 0) CancelLearn("已取消配对");
-                else StopGroup("已停止");
+                if (learning >= 0) CancelLearn(T("PairCanceled"));
+                else StopGroup(T("Stopped"));
                 e.Handled = true;
             }
             else if (learning >= 0) e.Handled = true;
@@ -86,8 +89,8 @@ public partial class PanelWindow : Window
         hwnd = new WindowInteropHelper(this).Handle;
         HwndSource.FromHwnd(hwnd)?.AddHook(Receive);
         UpdateDevices();
-        Notice(pointers.Recovery ? "指针配置无法读取，已用默认值。下次保存时将备份原文件。" :
-            pointers.Fallback ? "原指针已不可用，已恢复对应鼠标的默认样式。" : "练习只操作内置画布");
+        Notice(pointers.Recovery ? T("ConfigRecovery") :
+            pointers.Fallback ? T("CursorFallback") : T("TrialNotice"));
     }
 
     void BuildSeat(int seat)
@@ -101,13 +104,13 @@ public partial class PanelWindow : Window
         {
             Padding = new Thickness(7, 3, 9, 3),
             Tag = seat,
-            ToolTip = $"更换 {Seat.Name(seat)} 指针"
+            ToolTip = T("ChangeSeat", Seat.Name(seat))
         };
         if (seat > 1)
         {
             var remove = new System.Windows.Controls.Button
             {
-                Content = "×", ToolTip = $"移除 {Seat.Name(seat)} 鼠标", Width = 30, Height = 30,
+                Content = "×", ToolTip = T("RemoveSeat", Seat.Name(seat)), Width = 30, Height = 30,
                 Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(0)
             };
             DockPanel.SetDock(remove, Dock.Right);
@@ -119,7 +122,7 @@ public partial class PanelWindow : Window
         heading.Children.Add(picker);
         heading.Children.Add(new TextBlock
         {
-            Text = seat switch { 0 => "A    主指针", 1 => "B    副指针", _ => Seat.Name(seat) + "    鼠标" },
+            Text = seat switch { 0 => T("PrimaryTitle"), 1 => T("SecondaryTitle"), _ => T("MouseTitle", Seat.Name(seat)) },
             FontSize = 17,
             FontWeight = FontWeights.Bold,
             Foreground = Accent(seat),
@@ -129,16 +132,16 @@ public partial class PanelWindow : Window
         {
             int idx = seat * 2 + i;
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 15) };
-            var label = new TextBlock { Text = i == 0 ? "鼠标" : "键盘", Width = 50, VerticalAlignment = VerticalAlignment.Center };
-            var clear = new System.Windows.Controls.Button { Content = "×", FontSize = 16, ToolTip = "解除绑定", Margin = new Thickness(8, 0, 0, 0), Width = 34, Height = 34, Padding = new Thickness(0) };
-            clear.Click += (_, _) => { CancelLearn(""); config[idx] = null; SaveConfig("已解除绑定"); UpdateDevices(); };
+            var label = new TextBlock { Text = i == 0 ? T("Mouse") : T("Keyboard"), Width = 79, VerticalAlignment = VerticalAlignment.Center };
+            var clear = new System.Windows.Controls.Button { Content = "×", FontSize = 16, ToolTip = T("Unpair"), Margin = new Thickness(8, 0, 0, 0), Width = 34, Height = 34, Padding = new Thickness(0) };
+            clear.Click += (_, _) => { CancelLearn(""); config[idx] = null; SaveConfig(T("Unpaired")); UpdateDevices(); };
             DockPanel.SetDock(clear, Dock.Right);
             var bind = new System.Windows.Controls.Button { Padding = new Thickness(5, 13, 5, 13) };
             bind.Click += (_, _) => Learn(idx);
             slots[idx] = bind;
             row.Children.Add(label); row.Children.Add(clear); row.Children.Add(bind); column.Children.Add(row);
         }
-        column.Children.Add(new TextBlock { Text = "目标窗口", Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 2, 0, 6) });
+        column.Children.Add(new TextBlock { Text = T("Target"), Style = (Style)FindResource("Hint"), Margin = new Thickness(0, 2, 0, 6) });
         targets[seat] = new ComboBox { Style = (Style)FindResource("PointerDropdown"), Height = 42 };
         column.Children.Add(targets[seat]);
     }
@@ -154,7 +157,7 @@ public partial class PanelWindow : Window
         var card = Columns.Children.OfType<Border>().First(b => (int)b.Tag == seat);
         card.UpdateLayout();
         card.BringIntoView();
-        SaveConfig($"已添加 {Seat.Name(seat)}，请移动鼠标配对。");
+        SaveConfig(T("DeviceAdded", Seat.Name(seat)));
     }
     void RemoveDevice(int seat, Border card)
     {
@@ -169,7 +172,7 @@ public partial class PanelWindow : Window
         slots.Remove(2 * seat + 1);
         UpdateDevices();
         RefreshSelections();
-        SaveConfig($"已移除 {Seat.Name(seat)}，其余鼠标的绑定不变。");
+        SaveConfig(T("DeviceRemoved", Seat.Name(seat)));
     }
     void SetDefaults()
     {
@@ -177,7 +180,7 @@ public partial class PanelWindow : Window
     }
     void SaveConfig(string hint)
     {
-        Notice(!saveSettings || config.Save() ? hint : "本次已生效，设备配置未能保存。");
+        Notice(!saveSettings || config.Save() ? hint : T("ConfigUnsaved"));
     }
     void UpdateDevices()
     {
@@ -185,33 +188,33 @@ public partial class PanelWindow : Window
         foreach (int i in slots.Keys)
         {
             var dev = config.Lookup(i, devices);
-            slots[i].Content = learning == i ? (i % 2 == 0 ? "请移动鼠标…" : "请按空格…")
-                : dev?.Label ?? (config[i] == null ? (i % 2 == 0 ? "移动鼠标配对" : "按空格配对") : "设备离线 · 重新绑定");
+            slots[i].Content = learning == i ? (i % 2 == 0 ? T("MoveNow") : T("PressSpaceNow"))
+                : dev?.Label ?? (config[i] == null ? (i % 2 == 0 ? T("MoveToPair") : T("SpaceToPair")) : T("DeviceOffline"));
             slots[i].Foreground = learning == i ? (Brush)FindResource("Mint") : dev != null ? Brushes.White : (Brush)FindResource("Muted");
         }
         slots[2].IsEnabled = !config.KeyPointerB;
-        PairBtn.Content = config.Extra.Count == 0 ? "启动双人模式" : $"启动 {targets.Count} 只鼠标";
-        if (config.KeyPointerB) slots[2].Content = "使用方向键";
-        PairHint.Text = config.KeyPointerB ? "方向键移动 B，空格左键，X 右键，PgUp / PgDn 滚动。按 Esc 退出。"
-            : "透明工作区独占前台，按 Esc 或 F12 退出。键盘支持英文和基础编辑。";
+        PairBtn.Content = config.Extra.Count == 0 ? T("StartPair") : T("StartMice", targets.Count);
+        if (config.KeyPointerB) slots[2].Content = T("UseArrows");
+        PairHint.Text = config.KeyPointerB ? T("KeyboardWorkspaceHint")
+            : T("WorkspaceHint");
     }
     void KeyMode(object sender, RoutedEventArgs e)
     {
         CancelLearn("");
         config.KeyPointerB = KeyPointer.IsChecked == true;
         UpdateDevices();
-        SaveConfig(config.KeyPointerB ? "请配对 B 键盘，仅用于控制 B。其他鼠标请分别配对。" : "分别配对每只鼠标，键盘可选。");
+        SaveConfig(config.KeyPointerB ? T("PairKeyboardB") : T("PairEach"));
     }
     void Learn(int slot)
     {
         if (busy || session != null) return;
         int previous = learning;
         CancelLearn("");
-        if (previous == slot) { Notice("已取消"); return; }
-        if (!RawDevices.Learn(hwnd, Bindings.Kind(slot))) { Notice("无法注册设备输入。"); return; }
+        if (previous == slot) { Notice(T("Canceled")); return; }
+        if (!RawDevices.Learn(hwnd, Bindings.Kind(slot))) { Notice(T("RegistrationError")); return; }
         learning = slot; since = Environment.TickCount64; movement = 0; movingMouse = 0;
         feedback.Start();
-        Notice(slot % 2 == 0 ? "只移动要绑定的鼠标，按 Esc 取消" : "请在要绑定的键盘上按一次空格，按 Esc 取消");
+        Notice(slot % 2 == 0 ? T("LearnMouse") : T("LearnKeyboard"));
         UpdateDevices();
     }
     void CancelLearn(string why)
@@ -225,7 +228,7 @@ public partial class PanelWindow : Window
     }
     void LearnPacket(Packet p)
     {
-        if (p.Kind == DeviceKind.Keyboard && !p.IsUp && p.Vk == 27) { CancelLearn("已取消配对"); return; }
+        if (p.Kind == DeviceKind.Keyboard && !p.IsUp && p.Vk == 27) { CancelLearn(T("PairCanceled")); return; }
         if (learning < 0 || Bindings.Kind(learning) != p.Kind || Environment.TickCount64 - since < 180 || hwnd != Win.GetForegroundWindow()) return;
         if (p.Kind == DeviceKind.Keyboard)
         {
@@ -239,16 +242,16 @@ public partial class PanelWindow : Window
         }
         var dev = devices.FirstOrDefault(d => d.Handle == p.Device);
         if (dev == null) return;
-        if (!config.Assign(learning, dev)) { CancelLearn("这台设备已分配给其他鼠标，请使用另一台。"); return; }
+        if (!config.Assign(learning, dev)) { CancelLearn(T("DeviceTaken")); return; }
         CancelLearn("");
-        SaveConfig($"配对成功   {dev.Label}");
+        SaveConfig(T("Paired", dev.Label));
     }
     nint Receive(nint window, int msg, nint wp, nint lp, ref bool handled)
     {
         if (msg == Win.Input && (wp & 255) == 0 && learning >= 0 && RawDevices.Read(lp) is { } p) LearnPacket(p);
         if (msg == Win.DeviceChange && learning >= 0) UpdateDevices();
-        if (msg == Win.Hotkey && wp == StopId) { Halt("已紧急停止"); handled = true; }
-        if (msg == Win.DisplayChange && hotkey) Halt("显示器布局改变，已停止");
+        if (msg == Win.Hotkey && wp == StopId) { Halt(T("EmergencyStopped")); handled = true; }
+        if (msg == Win.DisplayChange && hotkey) Halt(T("LayoutChanged"));
         return 0;
     }
     void Notice(string info)
@@ -266,24 +269,24 @@ public partial class PanelWindow : Window
         Devices.Visibility = i == 1 ? Visibility.Visible : Visibility.Collapsed;
         Link.Visibility = i == 2 ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = i == 3 ? Visibility.Visible : Visibility.Collapsed;
-        TitleSuffix.Text = i switch { 1 => "实体键鼠", 2 => "独立鼠标", 3 => "指针库", _ => "" };
+        TitleSuffix.Text = i switch { 1 => T("DevicesTab"), 2 => T("LocalTab"), 3 => T("LibraryTab"), _ => "" };
         if (i == 0) SplitStage.Play();
         else SplitStage.Finish();
         if (i == 3)
         {
             OpenBrowser();
-            Notice($"共 {pointers.Catalog.Unique.Count} 个指针，含 {pointers.Catalog.Animated} 个动态。先选鼠标，再点图案或应用整套。");
+            Notice(T("LibrarySummary", pointers.Catalog.Unique.Count, pointers.Catalog.Animated));
             return;
         }
         previews.Stop();
         if (i == 1) UpdateDevices();
         if (i is 1 or 2) LoadWindows();
         if (i == 2) ShowLinkDetails();
-        Notice(i == 0 ? "练习只操作内置画布" : i == 1 ? "每只鼠标选择不同窗口，键盘可选。" : "系统鼠标照常使用。每只独立鼠标都可以单独停止。");
+        Notice(i == 0 ? T("TrialNotice") : i == 1 ? T("DevicesNotice") : T("LocalNotice"));
     }
     void RefreshWindows(object sender, RoutedEventArgs e)
     {
-        CancelLearn(""); LoadWindows(); UpdateDevices(); Notice("已刷新可见窗口和设备");
+        CancelLearn(""); LoadWindows(); UpdateDevices(); Notice(T("Refreshed"));
     }
     void LoadWindows()
     {
@@ -307,7 +310,7 @@ public partial class PanelWindow : Window
         // One F9 registration covers every mouse
         // owned by this panel, including a pending practice-window launch.
         hotkey = Win.RegisterHotKey(hwnd, StopId, 0x4003, 0x78);
-        if (!hotkey) throw new InvalidOperationException("Ctrl + Alt + F9 已被其他软件占用，暂不能启动。");
+        if (!hotkey) throw new InvalidOperationException(T("HotkeyBusy"));
     }
     void Running()
     {
@@ -320,16 +323,16 @@ public partial class PanelWindow : Window
             Columns.IsEnabled = Scan.IsEnabled = Reload.IsEnabled = TryBtn.IsEnabled = PairBtn.IsEnabled =
             ApiWindow.IsEnabled = LinkBtn.IsEnabled = Speed.IsEnabled = !locked;
         StopBtn.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
-        StopBtn.Content = locked ? "停止" : "全部停止";
-        StopBtn.ToolTip = busy ? "取消启动" : locked ? "停止本次练习或实体键鼠" : "停止控制台开启的所有独立鼠标";
+        StopBtn.Content = locked ? T("Stop") : T("StopAll");
+        StopBtn.ToolTip = busy ? T("CancelStart") : locked ? T("StopGroup") : T("StopAllLocal");
         Dot.Fill = (Brush)FindResource(active ? "Mint" : "Muted");
         State.Text = session?.Mode switch
         {
-            RunMode.Demo => "练习中",
-            RunMode.Pair => targets.Count == 2 ? "双人模式" : $"{targets.Count} 只实体鼠标",
-            _ when busy => "正在启动",
-            _ when links.Count > 0 => $"{links.Count} 只独立鼠标",
-            _ => "待机"
+            RunMode.Demo => T("Practicing"),
+            RunMode.Pair => targets.Count == 2 ? T("TwoUsers") : T("PhysicalCount", targets.Count),
+            _ when busy => T("Starting"),
+            _ when links.Count > 0 => T("LocalCount", links.Count),
+            _ => T("Idle")
         };
         if (links.Count > 0 || session?.Mode == RunMode.Demo || learning >= 0) feedback.Start();
         else feedback.Stop();
@@ -387,7 +390,7 @@ public partial class PanelWindow : Window
             if (mode == RunMode.Demo && IsActive) WindowState = WindowState.Minimized;
             if (empty.Length != 0)
             {
-                Notice("正在打开练习窗口…");
+                Notice(T("OpeningPad"));
                 var opening = practice = new PracticeWindows();
                 var pads = await opening.Open(LayoutPads(empty, chosen.Values), empty, mode == RunMode.Demo ? pointers.Style(0) : null);
                 if (practice != opening || closing) return;
@@ -398,14 +401,14 @@ public partial class PanelWindow : Window
             if (mode == RunMode.Demo)
             {
                 session.StartDemo(chosen[0], chosen[1]);
-                Notice("关闭任一练习窗即可停止");
+                Notice(T("CloseEitherHint"));
             }
             else
             {
-                if (startedHere && !IsActive) throw new InvalidOperationException("控制台离开前台，已取消启动。");
+                if (startedHere && !IsActive) throw new InvalidOperationException(T("StartFocusLost"));
                 session.StartPair(seats.ToDictionary(s => s, s => chosen[s]), routes, config.Speed, config.KeyPointerB, empty.ToHashSet());
                 Hide();
-                Notice("按 Esc 退出实体键鼠模式");
+                Notice(T("ExitWorkspace"));
             }
         }
         catch (OperationCanceledException) { }
@@ -418,9 +421,9 @@ public partial class PanelWindow : Window
         List<Rect> occupied = [];
         foreach (var target in windows)
         {
-            if (!seen.Add(target.Handle)) { Notice("每只鼠标需要选择不同的窗口。"); return false; }
-            if (!target.Available(out var bounds)) { Notice("窗口已不可用，请刷新窗口。"); return false; }
-            if (occupied.Any(bounds.IntersectsWith)) { Notice("请将目标窗口分开放置，避免遮挡。"); return false; }
+            if (!seen.Add(target.Handle)) { Notice(T("DuplicateTarget")); return false; }
+            if (!target.Available(out var bounds)) { Notice(T("RefreshTarget")); return false; }
+            if (occupied.Any(bounds.IntersectsWith)) { Notice(T("SeparateTargets")); return false; }
             occupied.Add(bounds);
         }
         return true;
@@ -429,8 +432,8 @@ public partial class PanelWindow : Window
     async void BeginPair(object sender, RoutedEventArgs e) => await Start(RunMode.Pair);
     void StopClick(object sender, RoutedEventArgs e)
     {
-        if (session != null || busy) StopGroup("已停止");
-        else Halt("已停止控制台的全部鼠标");
+        if (session != null || busy) StopGroup(T("Stopped"));
+        else Halt(T("AllStopped"));
     }
     internal void Halt(string why)
     {

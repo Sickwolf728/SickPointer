@@ -12,10 +12,10 @@ internal enum CursorRole
 internal static class CursorRoles
 {
     internal static readonly CursorRole[] All = Enum.GetValues<CursorRole>();
-    internal static readonly string[] Labels = ["正常选择", "帮助选择", "后台运行", "忙碌", "精确选择",
-        "文本选择", "手写", "不可用", "垂直调整", "水平调整", "对角调整 ↘", "对角调整 ↗", "移动",
-        "候选选择", "链接选择", "位置选择", "人员选择"];
-    internal static string Label(this CursorRole role) => Labels[(int)role];
+    internal static readonly string[] LabelKeys = ["NormalSelect", "HelpSelect", "Working", "Busy", "Precision",
+        "TextSelect", "Handwriting", "Unavailable", "ResizeVertical", "ResizeHorizontal", "ResizeDiagonalDown", "ResizeDiagonalUp", "Move",
+        "AlternateSelect", "LinkSelect", "LocationSelect", "PersonSelect"];
+    internal static string Label(this CursorRole role) => T(LabelKeys[(int)role]);
 
     internal static CursorRole? Infer(string file)
     {

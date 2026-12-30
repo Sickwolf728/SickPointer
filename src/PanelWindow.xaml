@@ -2,7 +2,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="clr-namespace:SickPointer" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-    WindowStyle="None" Title="SICK Pointer   ·   多指针控制台" Width="1100" Height="712" WindowStartupLocation="CenterScreen"
+    WindowStyle="None" Title="{local:Tr WindowTitle}" Width="1100" Height="712" WindowStartupLocation="CenterScreen"
     Background="#212121" Foreground="#F3F3F3" FontFamily="Microsoft YaHei UI" FontSize="14"
     UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" MinWidth="795" MinHeight="525">
   <shell:WindowChrome.WindowChrome>
@@ -238,52 +238,52 @@
             <Path Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" Fill="#FAFAFA" Data="M2,3 L19,9 L11,12 L8,20 Z"/>
           </Canvas>
           <Button x:Name="SideToggle" Style="{StaticResource QuietButton}" shell:WindowChrome.IsHitTestVisibleInChrome="True"
-              Width="36" Height="36" HorizontalAlignment="Right" Margin="0,0,5,0" ToolTip="收起侧栏" AutomationProperties.Name="切换侧栏" Click="ToggleSide">
+              Width="36" Height="36" HorizontalAlignment="Right" Margin="0,0,5,0" ToolTip="{local:Tr CollapseSidebar}" AutomationProperties.Name="{local:Tr ToggleSidebar}" Click="ToggleSide">
             <Path Style="{StaticResource LineIcon}" Data="M5,3.5 H19 Q21,3.5 21,5.5 V18.5 Q21,20.5 19,20.5 H5 Q3,20.5 3,18.5 V5.5 Q3,3.5 5,3.5 Z M9,4 V20"/>
           </Button>
         </Grid>
         <StackPanel Grid.Row="1" x:Name="Navigation" Margin="0,8,0,0">
-          <RadioButton x:Name="TrialTab" Tag="0" Checked="PageChanged" IsChecked="True" ToolTip="双指针练习" AutomationProperties.Name="双指针练习">
+          <RadioButton x:Name="TrialTab" Tag="0" Checked="PageChanged" IsChecked="True" ToolTip="{local:Tr TrialTab}" AutomationProperties.Name="{local:Tr TrialTab}">
             <StackPanel Orientation="Horizontal">
               <Path Style="{StaticResource LineIcon}" Data="M3,3 L11,21 L13.5,13.5 L21,11 Z M16,16 L21,21"/>
-              <TextBlock Text="双指针练习" Margin="13,0,0,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{local:Tr TrialTab}" Margin="13,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </RadioButton>
-          <RadioButton x:Name="DeviceTab" Tag="1" Checked="PageChanged" ToolTip="实体键鼠" AutomationProperties.Name="实体键鼠">
+          <RadioButton x:Name="DeviceTab" Tag="1" Checked="PageChanged" ToolTip="{local:Tr DevicesTab}" AutomationProperties.Name="{local:Tr DevicesTab}">
             <StackPanel Orientation="Horizontal">
               <Path Style="{StaticResource LineIcon}" Data="M5,10 A7,7 0 0 1 19,10 V14 A7,7 0 0 1 5,14 Z M12,7 V10"/>
-              <TextBlock Text="实体键鼠" Margin="13,0,0,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{local:Tr DevicesTab}" Margin="13,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </RadioButton>
-          <RadioButton x:Name="LibraryTab" Tag="3" Checked="PageChanged" ToolTip="指针库" AutomationProperties.Name="指针库">
+          <RadioButton x:Name="LibraryTab" Tag="3" Checked="PageChanged" ToolTip="{local:Tr LibraryTab}" AutomationProperties.Name="{local:Tr LibraryTab}">
             <StackPanel Orientation="Horizontal">
               <Path Style="{StaticResource LineIcon}" Data="M4,3 H9 Q10,3 10,4 V9 Q10,10 9,10 H4 Q3,10 3,9 V4 Q3,3 4,3 Z M15,3 H20 Q21,3 21,4 V9 Q21,10 20,10 H15 Q14,10 14,9 V4 Q14,3 15,3 Z M4,14 H9 Q10,14 10,15 V20 Q10,21 9,21 H4 Q3,21 3,20 V15 Q3,14 4,14 Z M14,17.5 H21 M17.5,14 V21"/>
-              <TextBlock Text="指针库" Margin="13,0,0,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{local:Tr LibraryTab}" Margin="13,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </RadioButton>
-          <RadioButton x:Name="ApiTab" Tag="2" Checked="PageChanged" ToolTip="独立鼠标 · 本机接口" AutomationProperties.Name="独立鼠标 · 本机接口">
+          <RadioButton x:Name="ApiTab" Tag="2" Checked="PageChanged" ToolTip="{local:Tr LocalTooltip}" AutomationProperties.Name="{local:Tr LocalTooltip}">
             <StackPanel Orientation="Horizontal">
               <Path Style="{StaticResource LineIcon}" Data="M8,6 L2,12 L8,18 M16,6 L22,12 L16,18 M14,3 L10,21"/>
-              <TextBlock Text="独立鼠标" Margin="13,0,0,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{local:Tr LocalTab}" Margin="13,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </RadioButton>
         </StackPanel>
         <StackPanel x:Name="SidePointers" Grid.Row="2" Margin="0,26,0,0">
-          <TextBlock x:Name="SideSubtitle" Text="当前指针" FontSize="12" Foreground="#989898" Margin="13,0,0,9"/>
-          <Button x:Name="SideA" Style="{StaticResource QuietButton}" Height="50" Click="ShowPointerLibrary" Tag="0" ToolTip="更换 A 指针">
+          <TextBlock x:Name="SideSubtitle" Text="{local:Tr CurrentCursors}" FontSize="12" Foreground="#989898" Margin="13,0,0,9"/>
+          <Button x:Name="SideA" Style="{StaticResource QuietButton}" Height="50" Click="ShowPointerLibrary" Tag="0" ToolTip="{local:Tr ChangeA}">
             <StackPanel Orientation="Horizontal" Width="175">
               <Image x:Name="SideImageA" Width="29" Height="29" VerticalAlignment="Center"/>
               <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="A 主指针" FontSize="13"/>
+                <TextBlock Text="{local:Tr PrimaryShort}" FontSize="13"/>
                 <TextBlock x:Name="SideNameA" FontSize="12" Foreground="#A8A8A8" Margin="0,2,0,0" Width="130" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
             </StackPanel>
           </Button>
-          <Button x:Name="SideB" Style="{StaticResource QuietButton}" Height="50" Margin="0,2,0,0" Click="ShowPointerLibrary" Tag="1" ToolTip="更换 B 指针">
+          <Button x:Name="SideB" Style="{StaticResource QuietButton}" Height="50" Margin="0,2,0,0" Click="ShowPointerLibrary" Tag="1" ToolTip="{local:Tr ChangeB}">
             <StackPanel Orientation="Horizontal" Width="175">
               <Image x:Name="SideImageB" Width="29" Height="29" VerticalAlignment="Center"/>
               <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                <TextBlock Text="B 副指针" FontSize="13"/>
+                <TextBlock Text="{local:Tr SecondaryShort}" FontSize="13"/>
                 <TextBlock x:Name="SideNameB" FontSize="12" Foreground="#A8A8A8" Margin="0,2,0,0" Width="130" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
             </StackPanel>
@@ -291,10 +291,10 @@
         </StackPanel>
         <Grid Grid.Row="3" Height="69" Margin="0,0,0,7">
           <Border BorderBrush="#303030" BorderThickness="0,1,0,0" Margin="9,0"/>
-          <Button x:Name="HelpButton" Click="ShowHelp" Style="{StaticResource QuietButton}" Height="46" ToolTip="使用说明" AutomationProperties.Name="使用说明">
+          <Button x:Name="HelpButton" Click="ShowHelp" Style="{StaticResource QuietButton}" Height="46" ToolTip="{local:Tr Help}" AutomationProperties.Name="{local:Tr Help}">
             <StackPanel Orientation="Horizontal">
               <Path Style="{StaticResource LineIcon}" Data="M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 M9.4,9 A2.7,2.7 0 1 1 13.1,11.6 Q12,12.1 12,13.5 M12,16.7 V17"/>
-              <TextBlock x:Name="HelpLabel" Text="使用说明" Width="132" Margin="13,0,0,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="HelpLabel" Text="{local:Tr Help}" Width="132" Margin="13,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
         </Grid>
@@ -303,23 +303,34 @@
     <Grid Grid.Column="1" Margin="0">
       <Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition Height="*"/><RowDefinition Height="56"/></Grid.RowDefinitions>
       <Grid>
-        <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Margin="26,0,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <DockPanel VerticalAlignment="Center" Margin="26,0,8,0">
           <TextBlock Text="SICK Pointer" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold"/>
-          <TextBlock x:Name="TitleSuffix" Margin="12,4,0,0" Foreground="{StaticResource Muted}" FontSize="14"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,23,0">
+          <TextBlock x:Name="TitleSuffix" TextTrimming="CharacterEllipsis" Margin="12,4,0,0" Foreground="{StaticResource Muted}" FontSize="14"/>
+        </DockPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,17,0">
             <Ellipse x:Name="Dot" Fill="#999999" Width="7" Height="7"/>
-            <TextBlock x:Name="State" Text="待机" Foreground="{StaticResource Muted}" FontSize="13" Margin="8,0,0,0"/>
+            <TextBlock x:Name="State" Text="{local:Tr Idle}" Foreground="{StaticResource Muted}" FontSize="13" Margin="8,0,0,0"/>
           </StackPanel>
+          <Grid VerticalAlignment="Center" Margin="0,0,12,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <ComboBox x:Name="LanguagePicker" Height="32" Width="151" Style="{StaticResource PointerDropdown}"
+                      ToolTip="{local:Tr LanguageHint}" AutomationProperties.Name="{local:Tr Language}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock Margin="23,0,0,0" Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Path Margin="10,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Stroke="#BBD6D0" StrokeThickness="1.2"
+                  IsHitTestVisible="False" Data="M0,7 A7,7 0 1 0 14,7 A7,7 0 1 0 0,7 M0,7 H14 M7,0 C2.6,3 2.6,11 7,14 C11.4,11 11.4,3 7,0"/>
+          </Grid>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Top" shell:WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,3,3,0">
-            <Button x:Name="Minimize" Style="{StaticResource WindowButton}" Click="MinimizePanel" AutomationProperties.Name="最小化" ToolTip="最小化">
+            <Button x:Name="Minimize" Style="{StaticResource WindowButton}" Click="MinimizePanel" AutomationProperties.Name="{local:Tr Minimize}" ToolTip="{local:Tr Minimize}">
               <Path Stroke="#E4E4E4" StrokeThickness="1" Data="M0,5 H11"/>
             </Button>
-            <Button x:Name="Maximize" Style="{StaticResource WindowButton}" Click="ZoomPanel" AutomationProperties.Name="最大化或还原" ToolTip="最大化或还原">
+            <Button x:Name="Maximize" Style="{StaticResource WindowButton}" Click="ZoomPanel" AutomationProperties.Name="{local:Tr MaximizeRestore}" ToolTip="{local:Tr MaximizeRestore}">
               <Path x:Name="ZoomGlyph" Stroke="#E4E4E4" StrokeThickness="1.2" Data="M0,0 H10 V10 H0 Z"/>
             </Button>
-            <Button x:Name="ClosePanel" Style="{StaticResource WindowButton}" Click="ExitPanel" AutomationProperties.Name="关闭" ToolTip="关闭">
+            <Button x:Name="ClosePanel" Style="{StaticResource WindowButton}" Click="ExitPanel" AutomationProperties.Name="{local:Tr Close}" ToolTip="{local:Tr Close}">
               <Path Stroke="#E4E4E4" StrokeThickness="1.3" Data="M0,0 L10,10 M0,10 L10,0"/>
             </Button>
           </StackPanel>
@@ -331,8 +342,8 @@
           <Grid x:Name="Trial">
             <StackPanel VerticalAlignment="Center" Margin="0,-15,0,0">
               <local:SplitPreview x:Name="SplitStage" HorizontalAlignment="Center" Margin="0,0,0,1"/>
-              <TextBlock Text="一只鼠标，两个指针" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-              <TextBlock Text="你在左窗操作，B 在右窗自动画线、点击和滚动。" FontSize="15" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,12,0,29"/>
+              <TextBlock Text="{local:Tr TrialHeadline}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+              <TextBlock Text="{local:Tr TrialSubtitle}" FontSize="15" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,12,0,29"/>
               <Grid Width="638">
                 <Border Background="#303030" CornerRadius="27">
                   <Border.Effect><DropShadowEffect Color="#000000" Opacity=".12" BlurRadius="15" ShadowDepth="4"/></Border.Effect>
@@ -345,36 +356,36 @@
                     <StackPanel Margin="0,0,10,0">
                       <StackPanel Orientation="Horizontal">
                         <Ellipse Width="8" Height="8" Fill="{StaticResource Mint}" Margin="0,0,9,0"/>
-                        <TextBlock Text="A   你的鼠标" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="{local:Tr YourMouse}" FontSize="15" FontWeight="SemiBold"/>
                       </StackPanel>
-                      <TextBlock Text="按住左键画线，右击清空。" Style="{StaticResource Hint}" Margin="17,4,0,0"/>
+                      <TextBlock Text="{local:Tr DrawHint}" Style="{StaticResource Hint}" Margin="17,4,0,0"/>
                     </StackPanel>
                     <Border Grid.Column="1" Background="#494949" Margin="0,4"/>
                     <StackPanel Grid.Column="2" Margin="27,0,0,0">
                       <StackPanel Orientation="Horizontal">
                         <Ellipse Width="8" Height="8" Fill="{StaticResource Orange}" Margin="0,0,9,0"/>
-                        <TextBlock Text="B   自动练习" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock Text="{local:Tr AutoPractice}" FontSize="15" FontWeight="SemiBold"/>
                       </StackPanel>
-                      <TextBlock Text="独立运行，只操作练习窗口。" Style="{StaticResource Hint}" Margin="17,4,0,0"/>
+                      <TextBlock Text="{local:Tr PracticeOnly}" Style="{StaticResource Hint}" Margin="17,4,0,0"/>
                     </StackPanel>
                   </Grid>
                   <Grid Grid.Row="1" Margin="-7,18,0,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                      <Button x:Name="TrialChoose" Style="{StaticResource OutlineButton}" Click="ShowPointerLibrary" AutomationProperties.Name="更换指针">
+                      <Button x:Name="TrialChoose" Style="{StaticResource OutlineButton}" Click="ShowPointerLibrary" AutomationProperties.Name="{local:Tr ChangeCursor}">
                         <StackPanel Orientation="Horizontal">
                           <Path Style="{StaticResource SmallIcon}" Data="M3,3 L19,10 L12,12 L10,19 Z M15,15 L19,19"/>
-                          <TextBlock Text="更换指针" Margin="7,0,0,0"/>
+                          <TextBlock Text="{local:Tr ChangeCursor}" Margin="7,0,0,0"/>
                         </StackPanel>
                       </Button>
-                      <Button x:Name="Replay" Style="{StaticResource QuietButton}" Click="PlaySplit" Padding="13,7" Margin="6,0,0,0" ToolTip="重播指针分离动画" AutomationProperties.Name="重播动画">
+                      <Button x:Name="Replay" Style="{StaticResource QuietButton}" Click="PlaySplit" Padding="13,7" Margin="6,0,0,0" ToolTip="{local:Tr ReplayHint}" AutomationProperties.Name="{local:Tr Replay}">
                         <StackPanel Orientation="Horizontal">
                           <Path Style="{StaticResource SmallIcon}" Data="M4,9 A8,8 0 1 1 4,15 M4,4 V9 H9"/>
-                          <TextBlock Text="重播动画" Foreground="#D2D2D2" Margin="6,0,0,0" FontSize="13"/>
+                          <TextBlock Text="{local:Tr Replay}" Foreground="#D2D2D2" Margin="6,0,0,0" FontSize="13"/>
                         </StackPanel>
                       </Button>
                     </StackPanel>
-                    <Button x:Name="TryBtn" Style="{StaticResource Primary}" Click="BeginTrial" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="开始练习">
-                      <StackPanel Orientation="Horizontal"><TextBlock Text="开始练习" Margin="0,0,9,0"/>
+                    <Button x:Name="TryBtn" Style="{StaticResource Primary}" Click="BeginTrial" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.Name="{local:Tr StartPractice}">
+                      <StackPanel Orientation="Horizontal"><TextBlock Text="{local:Tr StartPractice}" Margin="0,0,9,0"/>
                         <Path Stroke="#141414" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="1.9" VerticalAlignment="Center" Data="M1,8 H15 M9,2 L15,8 L9,14"/>
                       </StackPanel>
                     </Button>
@@ -383,27 +394,30 @@
               </Border>
               </Grid>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
-                <TextBlock Text="关闭任一练习窗即可结束。" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
-                <Button x:Name="MoreMice" Style="{StaticResource QuietButton}" Click="OpenMice" Foreground="{StaticResource Mint}" Padding="10,5" Content="＋ 开启更多鼠标"/>
+                <TextBlock Text="{local:Tr EndPracticeHint}" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                <Button x:Name="MoreMice" Style="{StaticResource QuietButton}" Click="OpenMice" Foreground="{StaticResource Mint}" Padding="10,5" Content="{local:Tr MoreMice}"/>
               </StackPanel>
             </StackPanel>
           </Grid>
         <Grid x:Name="Devices" Margin="0,26,0,13" Visibility="Collapsed">
           <Grid.RowDefinitions><RowDefinition Height="59"/><RowDefinition Height="*"/><RowDefinition Height="101"/></Grid.RowDefinitions>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBlock Text="配对键鼠" FontWeight="SemiBold" FontSize="24"/>
-            <CheckBox x:Name="KeyPointer" Foreground="{StaticResource Muted}" Margin="22,0,0,0" VerticalContentAlignment="Center" VerticalAlignment="Center" Click="KeyMode" Content="用键盘控制 B"/>
+            <TextBlock Text="{local:Tr PairTitle}" FontWeight="SemiBold" FontSize="24"/>
+            <CheckBox x:Name="KeyPointer" Foreground="{StaticResource Muted}" Margin="22,0,0,0" VerticalContentAlignment="Center" VerticalAlignment="Center" Click="KeyMode" Content="{local:Tr KeyboardB}"/>
           </StackPanel>
-          <Button x:Name="Scan" HorizontalAlignment="Right" Content="刷新窗口" Click="RefreshWindows" Padding="14,7" VerticalAlignment="Center"/>
-          <Button x:Name="AddDevice" HorizontalAlignment="Right" Margin="0,0,109,0" Content="＋ 添加鼠标" Foreground="{StaticResource Mint}" Click="AddDeviceClick" Padding="14,7" VerticalAlignment="Center"/>
+          <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+            <Button x:Name="AddDevice" Margin="0,0,8,0" Content="{local:Tr AddMouse}" Foreground="{StaticResource Mint}" Click="AddDeviceClick" Padding="14,7"/>
+            <Button x:Name="Scan" Content="{local:Tr RefreshWindows}" Click="RefreshWindows" Padding="14,7"/>
+          </StackPanel>
           <ScrollViewer x:Name="DeviceScroll" Grid.Row="1" Margin="0,10,0,4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ScrollViewer.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource LibraryScroll}"/></ScrollViewer.Resources>
             <UniformGrid x:Name="Columns" Columns="2" VerticalAlignment="Top"/>
           </ScrollViewer>
           <Grid Grid.Row="2" Margin="0,9,0,0">
-            <StackPanel VerticalAlignment="Center">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Text="移动速度" Margin="0,0,14,0" FontSize="13"/>
+                <TextBlock Text="{local:Tr Speed}" Margin="0,0,14,0" FontSize="13"/>
                 <Slider x:Name="Speed" Width="200" Height="20" Minimum=".25" Maximum="3" Value="1" SmallChange=".05" TickFrequency=".05" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True">
                   <Slider.Template><ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent" Cursor="Hand">
@@ -426,9 +440,9 @@
                 </Slider>
                 <TextBlock Text="{Binding ElementName=Speed,Path=Value,StringFormat={}{0:F2} ×}" Margin="10,0" FontFamily="Consolas"/>
               </StackPanel>
-              <TextBlock x:Name="PairHint" Text="透明工作区独占前台，按 Esc 或 F12 退出。键盘支持英文和基础编辑。" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+              <TextBlock x:Name="PairHint" Text="{local:Tr WorkspaceHint}" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
             </StackPanel>
-            <Button x:Name="PairBtn" HorizontalAlignment="Right" VerticalAlignment="Center" Content="启动双人模式" Click="BeginPair" Style="{StaticResource Primary}"/>
+            <Button x:Name="PairBtn" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Content="{local:Tr StartPair}" Click="BeginPair" Style="{StaticResource Primary}"/>
           </Grid>
         </Grid>
         <Grid x:Name="Link" Visibility="Collapsed" Margin="0,17,0,8">
@@ -436,18 +450,18 @@
             <RowDefinition Height="46"/><RowDefinition Height="69"/>
             <RowDefinition Height="*"/><RowDefinition Height="128"/>
           </Grid.RowDefinitions>
-          <TextBlock Text="独立鼠标" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
-          <TextBlock x:Name="MouseCount" HorizontalAlignment="Right" Text="已开启 0 只" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+          <TextBlock Text="{local:Tr LocalTab}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <TextBlock x:Name="MouseCount" HorizontalAlignment="Right" Text="{local:Tr NoMice}" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
           <DockPanel Grid.Row="1" VerticalAlignment="Center">
-            <Button x:Name="LinkBtn" DockPanel.Dock="Right" Content="＋ 开启鼠标" Style="{StaticResource Primary}" Click="BeginLink" Margin="10,0,0,0"/>
-            <Button x:Name="Reload" DockPanel.Dock="Right" Content="刷新" Click="RefreshWindows" Margin="10,0,0,0"/>
-            <TextBlock Text="目标窗口" VerticalAlignment="Center" Margin="0,0,13,0"/>
+            <Button x:Name="LinkBtn" DockPanel.Dock="Right" Content="{local:Tr StartMouse}" Style="{StaticResource Primary}" Click="BeginLink" Margin="10,0,0,0"/>
+            <Button x:Name="Reload" DockPanel.Dock="Right" Content="{local:Tr Refresh}" Click="RefreshWindows" Margin="10,0,0,0"/>
+            <TextBlock Text="{local:Tr Target}" VerticalAlignment="Center" Margin="0,0,13,0"/>
             <ComboBox x:Name="ApiWindow" Style="{StaticResource PointerDropdown}" Height="42"/>
           </DockPanel>
           <Border Grid.Row="2" Style="{StaticResource Card}" Padding="7" CornerRadius="11">
             <Grid>
               <ListBox x:Name="LinkList" Background="Transparent" BorderThickness="0" SelectionChanged="MouseSelected"
-                       AutomationProperties.Name="已开启的鼠标" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                       AutomationProperties.Name="{local:Tr ActiveMice}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
                 <ListBox.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource LibraryScroll}"/></ListBox.Resources>
                 <ListBox.ItemContainerStyle>
                   <Style TargetType="ListBoxItem">
@@ -465,22 +479,22 @@
                 </ListBox.ItemContainerStyle>
               </ListBox>
               <StackPanel x:Name="EmptyLinks" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
-                <TextBlock Text="为每只鼠标选择一个窗口" FontSize="16" HorizontalAlignment="Center" FontWeight="SemiBold"/>
-                <TextBlock Text="可以重复开启，用方向键控制，或让本机程序分别连接。" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+                <TextBlock Text="{local:Tr OneTargetPerMouse}" FontSize="16" HorizontalAlignment="Center" FontWeight="SemiBold"/>
+                <TextBlock Text="{local:Tr AddMultiple}" Style="{StaticResource Hint}" Margin="0,7,0,0"/>
               </StackPanel>
             </Grid>
           </Border>
           <StackPanel Grid.Row="3" VerticalAlignment="Center">
             <DockPanel>
-              <Button DockPanel.Dock="Right" x:Name="ControlKeys" Content="键盘控制" Padding="12,7" Click="ToggleKeys" IsEnabled="False"/>
-              <Button DockPanel.Dock="Right" x:Name="LinkStyle" Content="更换外观" Padding="12,7" Margin="0,0,8,0" Click="ShowPointerLibrary" IsEnabled="False"/>
-              <TextBlock x:Name="SelectedMouse" Text="本机接口" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource Mint}"/>
+              <Button DockPanel.Dock="Right" x:Name="ControlKeys" Content="{local:Tr KeyboardControl}" Padding="12,7" Click="ToggleKeys" IsEnabled="False"/>
+              <Button DockPanel.Dock="Right" x:Name="LinkStyle" Content="{local:Tr Appearance}" Padding="12,7" Margin="0,0,8,0" Click="ShowPointerLibrary" IsEnabled="False"/>
+              <TextBlock x:Name="SelectedMouse" Text="{local:Tr LocalApi}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource Mint}"/>
             </DockPanel>
             <DockPanel Margin="0,9,0,7">
-              <Button DockPanel.Dock="Right" x:Name="Copy" Padding="12,6" Content="复制连接名" Margin="10,0,0,0" Click="CopyEndpoint" IsEnabled="False"/>
-              <TextBox x:Name="Endpoint" IsReadOnly="True" Text="开启后生成，停止时失效" FontSize="14" Padding="10,6" FontFamily="Consolas, Microsoft YaHei UI" Background="#2B2B2B" BorderThickness="0" Foreground="#ECECEC" VerticalContentAlignment="Center"/>
+              <Button DockPanel.Dock="Right" x:Name="Copy" Padding="12,6" Content="{local:Tr CopyEndpoint}" Margin="10,0,0,0" Click="CopyEndpoint" IsEnabled="False"/>
+              <TextBox x:Name="Endpoint" IsReadOnly="True" Text="{local:Tr EndpointHint}" FontSize="14" Padding="10,6" FontFamily="Consolas, Microsoft YaHei UI" Background="#2B2B2B" BorderThickness="0" Foreground="#ECECEC" VerticalContentAlignment="Center"/>
             </DockPanel>
-            <TextBlock x:Name="LinkHint" Text="每只鼠标有独立的连接名，只交给信任的本机程序。目标在前台或被遮挡时会让出控制。" Style="{StaticResource Hint}"/>
+            <TextBlock x:Name="LinkHint" Text="{local:Tr EndpointPrivacy}" Style="{StaticResource Hint}"/>
           </StackPanel>
         </Grid>
 
@@ -490,29 +504,29 @@
           </Grid.Resources>
           <Grid.RowDefinitions><RowDefinition Height="80"/><RowDefinition Height="63"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <UniformGrid Columns="3">
-            <Button x:Name="ChooseA" Click="ChooseSeat" Tag="0" Padding="0" Background="Transparent" AutomationProperties.Name="设置 A 主指针">
+            <Button x:Name="ChooseA" Click="ChooseSeat" Tag="0" Padding="0" Background="Transparent" AutomationProperties.Name="{local:Tr SetPrimary}">
               <Border x:Name="ActiveA" Width="254" Height="78" Style="{StaticResource Card}" CornerRadius="15" Padding="10,8" BorderThickness="1.5">
                 <DockPanel>
                   <Border Width="53" Margin="0,0,9,0" CornerRadius="11" Background="#202020">
                     <Image x:Name="PreviewA" Width="52" Height="52" Stretch="Uniform"/>
                   </Border>
-                  <TextBlock x:Name="SeatActionA" DockPanel.Dock="Right" Margin="5,0,4,0" Text="正在设置" Foreground="{StaticResource Mint}" FontSize="12" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="SeatActionA" DockPanel.Dock="Right" Margin="5,0,4,0" Text="{local:Tr Editing}" Foreground="{StaticResource Mint}" FontSize="12" VerticalAlignment="Center"/>
                   <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="A    主指针" Foreground="{StaticResource Mint}" FontWeight="Bold" FontSize="16"/>
+                    <TextBlock Text="{local:Tr PrimaryTitle}" Foreground="{StaticResource Mint}" FontWeight="Bold" FontSize="16"/>
                     <TextBlock x:Name="SelectedA" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" FontSize="13"/>
                   </StackPanel>
                 </DockPanel>
               </Border>
             </Button>
-            <Button x:Name="ChooseB" Click="ChooseSeat" Tag="1" Padding="0" Background="Transparent" AutomationProperties.Name="设置 B 副指针">
+            <Button x:Name="ChooseB" Click="ChooseSeat" Tag="1" Padding="0" Background="Transparent" AutomationProperties.Name="{local:Tr SetSecondary}">
               <Border x:Name="ActiveB" Width="254" Height="78" Style="{StaticResource Card}" CornerRadius="15" Padding="10,8" BorderThickness="1.5">
                 <DockPanel>
                   <Border Width="53" Margin="0,0,9,0" CornerRadius="7" Background="#202020">
                     <Image x:Name="PreviewB" Width="52" Height="52" Stretch="Uniform"/>
                   </Border>
-                  <TextBlock x:Name="SeatActionB" DockPanel.Dock="Right" Margin="5,0,4,0" Text="点此设置" Foreground="{StaticResource Orange}" FontSize="12" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="SeatActionB" DockPanel.Dock="Right" Margin="5,0,4,0" Text="{local:Tr SelectEdit}" Foreground="{StaticResource Orange}" FontSize="12" VerticalAlignment="Center"/>
                   <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="B    副指针" Foreground="{StaticResource Orange}" FontWeight="Bold" FontSize="16"/>
+                    <TextBlock Text="{local:Tr SecondaryTitle}" Foreground="{StaticResource Orange}" FontWeight="Bold" FontSize="16"/>
                     <TextBlock x:Name="SelectedB" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" FontSize="13"/>
                   </StackPanel>
                 </DockPanel>
@@ -520,34 +534,37 @@
             </Button>
             <Border x:Name="ActiveExtra" Width="254" Height="78" Style="{StaticResource Card}" CornerRadius="15" Padding="10,6" BorderThickness="1.5">
               <DockPanel>
-                <Button x:Name="ChooseExtra" Width="56" Margin="0,0,9,0" Style="{StaticResource QuietButton}" Click="ChooseSeat" ToolTip="设置选中的鼠标">
+                <Button x:Name="ChooseExtra" Width="56" Margin="0,0,9,0" Style="{StaticResource QuietButton}" Click="ChooseSeat" ToolTip="{local:Tr SetSelected}">
                   <Image x:Name="PreviewExtra" Width="52" Height="52" Stretch="Uniform"/>
                 </Button>
                 <StackPanel VerticalAlignment="Center">
-                  <ComboBox x:Name="ExtraPicker" Height="32" Style="{StaticResource PointerDropdown}" SelectionChanged="ExtraSelected" AutomationProperties.Name="其他鼠标"/>
+                  <ComboBox x:Name="ExtraPicker" Height="32" Style="{StaticResource PointerDropdown}" SelectionChanged="ExtraSelected" AutomationProperties.Name="{local:Tr OtherMice}"/>
                   <TextBlock x:Name="SelectedExtra" FontSize="12" TextTrimming="CharacterEllipsis" Margin="5,4,0,0"/>
                 </StackPanel>
               </DockPanel>
             </Border>
           </UniformGrid>
           <Grid Grid.Row="1" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Viewbox HorizontalAlignment="Left" Margin="0,0,14,0" StretchDirection="DownOnly">
             <StackPanel Orientation="Horizontal">
-              <Button x:Name="NewPack" Content="＋ 新建方案" ToolTip="从现有指针库挑选图案，组合新的一套" Click="ComposeTheme" Padding="11,7" FontSize="13" Margin="0,0,8,0" Foreground="{StaticResource Mint}"/>
-              <Button x:Name="ImportFiles" Content="添加文件" ToolTip="多选 .cur / .ani 组成一套，或选择 ZIP 压缩包" Click="AddFiles" Padding="11,7" FontSize="13"/>
-              <Button x:Name="ImportFolders" Content="添加文件夹" Click="AddFolders" ToolTip="可多选，每个含指针的子文件夹各保存一套。也可直接拖入文件夹或 ZIP" Padding="11,7" Margin="8,0" FontSize="13"/>
-              <Button x:Name="IndexCursors" Content="扫描本机" ToolTip="刷新系统方案，扫描本机固定磁盘中的 .cur 和 .ani 文件" Click="ScanComputer" Padding="11,7" FontSize="13"/>
+              <Button x:Name="NewPack" Content="{local:Tr NewScheme}" ToolTip="{local:Tr NewSchemeHint}" Click="ComposeTheme" Padding="11,7" FontSize="13" Margin="0,0,8,0" Foreground="{StaticResource Mint}"/>
+              <Button x:Name="ImportFiles" Content="{local:Tr AddFiles}" ToolTip="{local:Tr FileHint}" Click="AddFiles" Padding="11,7" FontSize="13"/>
+              <Button x:Name="ImportFolders" Content="{local:Tr AddFolders}" Click="AddFolders" ToolTip="{local:Tr FolderHint}" Padding="11,7" Margin="8,0" FontSize="13"/>
+              <Button x:Name="IndexCursors" Content="{local:Tr Scan}" ToolTip="{local:Tr ScanHint}" Click="ScanComputer" Padding="11,7" FontSize="13"/>
             </StackPanel>
-            <StackPanel x:Name="SeatControls" Orientation="Horizontal" HorizontalAlignment="Right">
-              <TextBlock x:Name="SizeLabel" Text="A 大小" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="13"/>
-              <ComboBox x:Name="SizePicker" Width="78" Margin="9,0,16,0" Height="31" Style="{StaticResource PointerDropdown}" SelectionChanged="SizeChangedByUser" AutomationProperties.Name="指针大小"/>
-              <CheckBox x:Name="ShowBadge" Content="显示字母" Click="BadgeChanged" FontSize="13" Foreground="{StaticResource Muted}" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
-              <Button x:Name="ResetCursor" Margin="16,0,0,0" Content="恢复默认" Click="ResetAppearance" FontSize="13" Padding="11,7"/>
+            </Viewbox>
+            <StackPanel x:Name="SeatControls" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+              <TextBlock x:Name="SizeLabel" Text="{local:Tr FirstSize}" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="13"/>
+              <ComboBox x:Name="SizePicker" Width="78" Margin="9,0,16,0" Height="31" Style="{StaticResource PointerDropdown}" SelectionChanged="SizeChangedByUser" AutomationProperties.Name="{local:Tr CursorSize}"/>
+              <CheckBox x:Name="ShowBadge" Content="{local:Tr ShowLetter}" Click="BadgeChanged" FontSize="13" Foreground="{StaticResource Muted}" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+              <Button x:Name="ResetCursor" Margin="16,0,0,0" Content="{local:Tr Reset}" Click="ResetAppearance" FontSize="13" Padding="11,7"/>
             </StackPanel>
           </Grid>
           <Grid Grid.Row="2" x:Name="Browser">
             <Grid.ColumnDefinitions><ColumnDefinition Width="222"/><ColumnDefinition Width="11"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border Style="{StaticResource Card}" Padding="6,7" CornerRadius="16">
-              <ListBox x:Name="ThemeList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False" SelectionChanged="BrowseTheme" AutomationProperties.Name="指针方案">
+              <ListBox x:Name="ThemeList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="False" SelectionChanged="BrowseTheme" AutomationProperties.Name="{local:Tr Schemes}">
                 <ListBox.ItemContainerStyle>
                   <Style TargetType="ListBoxItem">
                     <Setter Property="Foreground" Value="#DFDFDF"/><Setter Property="Cursor" Value="Hand"/>
@@ -571,15 +588,15 @@
             <Border Grid.Column="2" Style="{StaticResource Card}" CornerRadius="16" Padding="10,9">
               <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="1,0,1,9">
-                  <Button x:Name="WholePack" DockPanel.Dock="Right" Content="整套应用到 A" Click="ApplyTheme" FontSize="13" Style="{StaticResource Primary}" Padding="12,7" Margin="8,0,0,0"/>
-                  <Button x:Name="RemovePack" DockPanel.Dock="Right" Content="移除" Click="RemoveTheme" Padding="10,7" FontSize="13" Foreground="#FFB49F" Margin="8,0,0,0"/>
-                  <Button x:Name="EditPack" DockPanel.Dock="Right" Content="编辑" Click="EditTheme" Padding="10,7" FontSize="13" Margin="8,0,0,0"/>
+                  <Button x:Name="WholePack" DockPanel.Dock="Right" Content="{local:Tr ApplyFirst}" Click="ApplyTheme" FontSize="13" Style="{StaticResource Primary}" Padding="12,7" Margin="8,0,0,0"/>
+                  <Button x:Name="RemovePack" DockPanel.Dock="Right" Content="{local:Tr Remove}" Click="RemoveTheme" Padding="10,7" FontSize="13" Foreground="#FFB49F" Margin="8,0,0,0"/>
+                  <Button x:Name="EditPack" DockPanel.Dock="Right" Content="{local:Tr Edit}" Click="EditTheme" Padding="10,7" FontSize="13" Margin="8,0,0,0"/>
                   <Border Background="#202020" CornerRadius="6" Padding="10,2,7,2">
                     <DockPanel>
-                      <Button DockPanel.Dock="Right" x:Name="ClearFind" Content="×" Background="Transparent" Foreground="{StaticResource Muted}" Padding="6,0" Click="ClearSearch" ToolTip="清除搜索"/>
+                      <Button DockPanel.Dock="Right" x:Name="ClearFind" Content="×" Background="Transparent" Foreground="{StaticResource Muted}" Padding="6,0" Click="ClearSearch" ToolTip="{local:Tr ClearSearch}"/>
                       <Grid>
-                        <TextBlock x:Name="SearchHint" Text="按名称或用途搜索" Foreground="#9C9C9C" FontSize="13" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBox x:Name="Filter" MaxLength="80" Background="Transparent" Foreground="White" CaretBrush="White" BorderThickness="0" FontSize="13" Padding="0,3" VerticalContentAlignment="Center" TextChanged="FilterChanged" AutomationProperties.Name="搜索指针"/>
+                        <TextBlock x:Name="SearchHint" Text="{local:Tr SearchHint}" Foreground="#9C9C9C" FontSize="13" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBox x:Name="Filter" MaxLength="80" Background="Transparent" Foreground="White" CaretBrush="White" BorderThickness="0" FontSize="13" Padding="0,3" VerticalContentAlignment="Center" TextChanged="FilterChanged" AutomationProperties.Name="{local:Tr SearchCursors}"/>
                       </Grid>
                     </DockPanel>
                   </Border>
@@ -588,7 +605,7 @@
                   <ScrollViewer x:Name="TileScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
                     <UniformGrid x:Name="Tiles" Columns="6" VerticalAlignment="Top"/>
                   </ScrollViewer>
-                  <TextBlock x:Name="NoMatches" Text="没有找到，试试选择「全部指针」再搜索" Visibility="Collapsed" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="NoMatches" Text="{local:Tr NoResults}" Visibility="Collapsed" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
               </DockPanel>
             </Border>
@@ -598,14 +615,14 @@
       </Viewbox>
       <Grid Grid.Row="2" Margin="26,0,25,4">
         <DockPanel VerticalAlignment="Center">
-          <Button x:Name="StopBtn" DockPanel.Dock="Right" Content="停止" Padding="16,7" Click="StopClick" Foreground="#FFB6B4" Background="#512D2D" Visibility="Collapsed"/>
+          <Button x:Name="StopBtn" DockPanel.Dock="Right" Content="{local:Tr Stop}" Padding="16,7" Click="StopClick" Foreground="#FFB6B4" Background="#512D2D" Visibility="Collapsed"/>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
-            <TextBlock x:Name="KeyHint" Text="紧急停止" FontSize="12" Foreground="#AAAAAA" Margin="0,0,7,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="KeyHint" Text="{local:Tr EmergencyStop}" FontSize="12" Foreground="#AAAAAA" Margin="0,0,7,0" VerticalAlignment="Center"/>
             <Border Style="{StaticResource Keycap}"><TextBlock Text="Ctrl" FontFamily="Segoe UI" FontSize="12"/></Border>
             <Border Style="{StaticResource Keycap}"><TextBlock Text="Alt" FontFamily="Segoe UI" FontSize="12"/></Border>
             <Border Style="{StaticResource Keycap}"><TextBlock Text="F9" FontFamily="Segoe UI" FontSize="12"/></Border>
           </StackPanel>
-          <TextBlock x:Name="Info" Text="控制台就绪" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Foreground="#ABABAB" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="40" FontSize="12"/>
+          <TextBlock x:Name="Info" Text="{local:Tr Ready}" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Foreground="#ABABAB" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="40" FontSize="12"/>
         </DockPanel>
       </Grid>
     </Grid>

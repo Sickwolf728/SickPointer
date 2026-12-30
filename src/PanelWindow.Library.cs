@@ -116,7 +116,7 @@ public partial class PanelWindow
                 var item = pointers.Selected(seat);
                 var label = index switch { 0 => SelectedA, 1 => SelectedB, _ => SelectedExtra };
                 string name = ChoiceName(seat);
-                label.Text = name + (choice.Fixed == null ? "  ·  自动" : "  ·  固定");
+                label.Text = name + (choice.Fixed == null ? T("AutoSuffix") : T("FixedSuffix"));
                 label.ToolTip = $"{pack.Name} / {item.Asset.Name}   {choice.Percent}%";
                 var style = pointers.Style(seat);
                 var painter = samples[index] = new(seat, style);
@@ -131,7 +131,7 @@ public partial class PanelWindow
                 (seat == 0 ? SideImageA : SideImageB).Source = sample.Source;
                 (seat == 0 ? SideNameA : SideNameB).Text = name;
                 SplitStage.SetStyle(seat, style);
-                (seat == 0 ? SeatActionA : SeatActionB).Text = seat == editing ? "正在设置" : "点此设置";
+                (seat == 0 ? SeatActionA : SeatActionB).Text = seat == editing ? T("Editing") : T("SelectEdit");
             }
             foreach (var (seat, button) in seatButtons)
             {
@@ -148,17 +148,17 @@ public partial class PanelWindow
                     TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = seat > 1 ? 96 : 130,
                     VerticalAlignment = VerticalAlignment.Center, FontSize = 12
                 });
-                row.Children.Add(new TextBlock { Text = "更换", Foreground = Accent(seat), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+                row.Children.Add(new TextBlock { Text = T("Change"), Foreground = Accent(seat), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
                 button.Content = row;
             }
             var current = pointers[editing];
-            SizeLabel.Text = Letter + " 大小";
+            SizeLabel.Text = T("SeatSize", Letter);
             SizeLabel.Foreground = Accent(editing);
             SizePicker.SelectedIndex = Array.IndexOf(CursorChoice.Sizes, current.Percent);
-            ShowBadge.Content = $"显示 {Letter} 标记";
+            ShowBadge.Content = T("ShowBadge", Letter);
             ShowBadge.IsChecked = current.Badge;
             ShowBadge.IsEnabled = !pointers.Selected(editing).Asset.Invisible;
-            ShowBadge.ToolTip = ShowBadge.IsEnabled ? "在指针旁显示鼠标编号" : "全透明指针必须保留标记";
+            ShowBadge.ToolTip = ShowBadge.IsEnabled ? T("BadgeHint") : T("BadgeRequired");
             WholePack.Background = Accent(editing);
             if (Library.IsVisible && samples.Any(s => s?.Animated == true)) previews.Start();
         }
@@ -191,7 +191,7 @@ public partial class PanelWindow
         editing = Convert.ToInt32(((WpfButton)sender).Tag);
         RefreshSelections();
         FillTiles(false);
-        Notice($"正在设置 {Letter}。选中的图案或方案将自动保存。");
+        Notice(T("EditingSeat", Letter));
     }
 
     void OpenBrowser(string? focus = null)
@@ -236,7 +236,7 @@ public partial class PanelWindow
                 var name = new TextBlock { Text = pack.Name, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
                 if (pack.Source == PackSource.Imported) name.Foreground = (Brush)FindResource("Mint");
                 row.Children.Add(name);
-                var entry = new ListBoxItem { Content = row, Tag = pack, ToolTip = pack.Name + (pack.Source == PackSource.Imported ? " · 我的方案" : "") };
+                var entry = new ListBoxItem { Content = row, Tag = pack, ToolTip = pack.Name + (pack.Source == PackSource.Imported ? T("CustomSuffix") : "") };
                 System.Windows.Automation.AutomationProperties.SetName(entry, pack.Name);
                 ThemeList.Items.Add(entry);
                 if (pack.Id == focus) ThemeList.SelectedItem = entry;
@@ -255,7 +255,7 @@ public partial class PanelWindow
         Filter.Clear();
         changing = false;
         FillTiles(true);
-        Notice($"正在浏览「{Browsing.Name}」。点图案为 {Letter} 固定指针。");
+        Notice(T("BrowsingScheme", Browsing.Name, Letter));
     }
     void FilterChanged(object sender, TextChangedEventArgs e)
     {
@@ -271,12 +271,12 @@ public partial class PanelWindow
         var choice = pointers[editing];
         bool current = pack.Id == choice.Theme;
         WholePack.Visibility = pack.Source is PackSource.All or PackSource.Builtin ? Visibility.Collapsed : Visibility.Visible;
-        WholePack.Content = current && choice.Fixed == null ? $"{Letter} 已用整套" : $"整套应用到 {Letter}";
-        WholePack.ToolTip = "自动识别文本框、按钮和标准窗口光标。无法判断时使用正常选择。";
+        WholePack.Content = current && choice.Fixed == null ? T("SchemeActive", Letter) : T("ApplyScheme", Letter);
+        WholePack.ToolTip = T("SchemeHint");
         EditPack.Visibility = RemovePack.Visibility = pack.Source == PackSource.Imported ? Visibility.Visible : Visibility.Collapsed;
         string search = Filter.Text.Trim();
         SearchHint.Visibility = search.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        SearchHint.Text = pack.Source == PackSource.All ? "搜索全部指针、用途或方案" : "在本套内搜索名称或用途";
+        SearchHint.Text = pack.Source == PackSource.All ? T("SearchAll") : T("SearchScheme");
         ClearFind.Visibility = search.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         bool Match(string s) => s.Contains(search, StringComparison.CurrentCultureIgnoreCase);
         var hit = pack.Source == PackSource.All && search.Length > 0
@@ -288,7 +288,7 @@ public partial class PanelWindow
         {
             var asset = item.Asset;
             if (search.Length != 0 && !Match(item.Label) && !Match(asset.Name) && hit?.Contains(asset.Id) != true &&
-                !(asset.Animated && Match("动态"))) continue;
+                !(asset.Animated && Match(T("Animated")))) continue;
             bool selected = choice.Fixed != null && choice.Fixed == asset.Id;
             Tiles.Children.Add(Tile(pack, item, selected));
         }
@@ -304,7 +304,7 @@ public partial class PanelWindow
         grid.Children.Add(image);
         grid.Children.Add(new TextBlock
         {
-            Text = asset.Invisible ? "全透明" : item.Label,
+            Text = asset.Invisible ? T("Invisible") : item.Label,
             FontSize = 12,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Bottom,
@@ -338,10 +338,10 @@ public partial class PanelWindow
             Padding = new Thickness(0),
             Background = Brushes.Transparent,
             Margin = new Thickness(1, 2, 1, 2),
-            ToolTip = $"{asset.Name}   ·   {(asset.Animated ? "动态" : "静态")}" + (asset.Invisible ? " · 全透明，保留标记" : "") + $"\n单击固定给 {Letter}"
+            ToolTip = asset.Name + "   ·   " + (asset.Animated ? T("Animated") : T("Static")) + (asset.Invisible ? T("InvisibleHint") : "") + T("FixHint", Letter)
         };
         System.Windows.Automation.AutomationProperties.SetName(tile, item.Label + " " + asset.Name);
-        tile.Click += (_, _) => SaveChoice(pointers[editing] with { Theme = pack.Id, Fixed = asset.Id }, $"已将「{item.Label}」固定给 {Letter}");
+        tile.Click += (_, _) => SaveChoice(pointers[editing] with { Theme = pack.Id, Fixed = asset.Id }, T("FixedTo", item.Label, Letter));
         tile.MouseEnter += (_, _) =>
         {
             if (!asset.Animated) return;
@@ -366,27 +366,27 @@ public partial class PanelWindow
         {
             pointers.Select(editing, choice);
             if (links.TryGetValue(editing, out var link)) link.Session.RefreshStyle(editing);
-            Notice(message + "，已保存");
+            Notice(message + T("SavedSuffix"));
         }
-        catch (Exception ex) when (CursorStore.Expected(ex)) { Notice("保存失败，已保留先前的指针设置。"); }
+        catch (Exception ex) when (CursorStore.Expected(ex)) { Notice(T("SaveFailed")); }
         RefreshSelections();
         FillTiles(false);
     }
     void ApplyTheme(object sender, RoutedEventArgs e)
     {
-        if (Browsing is { } pack) SaveChoice(pointers[editing] with { Theme = pack.Id, Fixed = null }, $"{Letter} 已应用「{pack.Name}」");
+        if (Browsing is { } pack) SaveChoice(pointers[editing] with { Theme = pack.Id, Fixed = null }, T("AppliedTo", Letter, pack.Name));
     }
     void BadgeChanged(object sender, RoutedEventArgs e) =>
-        SaveChoice(pointers[editing] with { Badge = ShowBadge.IsChecked == true }, $"{Letter} 的标记已更新");
+        SaveChoice(pointers[editing] with { Badge = ShowBadge.IsChecked == true }, T("BadgeUpdated", Letter));
     void SizeChangedByUser(object sender, SelectionChangedEventArgs e)
     {
         if (changing || SizePicker.SelectedIndex < 0) return;
         int percent = CursorChoice.Sizes[SizePicker.SelectedIndex];
-        SaveChoice(pointers[editing] with { Percent = percent }, $"{Letter} 的大小已调整到 {percent}%");
+        SaveChoice(pointers[editing] with { Percent = percent }, T("SizeUpdated", Letter, percent));
     }
     void ResetAppearance(object sender, RoutedEventArgs e)
     {
-        SaveChoice(CursorChoice.Default(editing), $"{Letter} 已恢复默认");
+        SaveChoice(CursorChoice.Default(editing), T("DefaultRestored", Letter));
         OpenBrowser("sick");
     }
 }

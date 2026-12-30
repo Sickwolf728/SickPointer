@@ -73,7 +73,7 @@ internal static class CursorDiscovery
                 foreach (var path in walk)
                 {
                     cancellation.ThrowIfCancellationRequested();
-                    if (files.Count >= 12000) throw new InvalidOperationException("扫描超过 12000 个文件，请按文件夹导入。");
+                    if (files.Count >= 12000) throw new InvalidOperationException(T("ScanLimit"));
                     files.Add(path);
                 }
             }

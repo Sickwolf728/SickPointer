@@ -1,0 +1,72 @@
+SICK Pointer   /   Consola de punteros para Windows   /   0.6.0
+
+Descomprime el paquete y ejecuta SickPointer.exe en Windows 11 x64. La versión ligera requiere .NET 8 Desktop Runtime y la portátil ya lo incluye. Puedes usar la aplicación con permisos de usuario estándar, sin instalar controladores ni una máquina virtual.
+
+La consola sigue el idioma de Windows. Si el idioma no está disponible, se abre en inglés. Para elegir otro, abre el menú de idioma de la barra superior. Elige «Sistema» para volver al idioma de Windows. La preferencia se guarda en el equipo y se aplica al instante si la consola está inactiva. Si hay un ratón activo, un emparejamiento o una búsqueda de cursores en curso, se aplicará la próxima vez que abras la aplicación.
+
+PARADA DE EMERGENCIA
+Pulsa Ctrl + Alt + F9 para detener todos los ratones de la consola y recuperar el control normal.
+
+Crear uno o varios ratones extra
+1. Abre «Ratones extra», selecciona una ventana de destino y pulsa «＋ Crear ratón». Para hacer una prueba, deja seleccionado «Nuevo lienzo». Puedes repetir el proceso con más ventanas sin un límite predefinido.
+2. Cada ratón extra tiene su propio número. Puedes seguir usando el ratón del sistema. Mantén visible la zona donde quieres actuar. Cada ventana solo puede tener un ratón asignado.
+3. Selecciona una fila y pulsa «Con teclado». Mantén la consola en primer plano. Mueve el puntero con las flechas, pulsa Espacio para el botón izquierdo y X para el derecho. Usa Re Pág / Av Pág para la rueda. Pulsa Esc o cambia de ventana para salir. También puedes copiar el nombre de conexión y dárselo a un programa local de confianza.
+4. El botón «Detener» de una fila solo retira ese ratón. Los demás conservan su número y su posición. Al cerrar una ventana se detiene automáticamente el ratón extra correspondiente.
+5. Los nombres de conexión caducan al detener los ratones. La cantidad de ratones que puedes usar depende de los dispositivos disponibles, de las ventanas visibles, del espacio en pantalla y de los recursos del equipo.
+
+Consola y animación
+• Desde la barra lateral puedes abrir «Dos punteros», «Dispositivos», «Cursores» o «Ratones extra». Pulsa el icono superior izquierdo para contraer o expandir la barra. Se contrae automáticamente cuando estrechas la ventana.
+• En «Dos punteros» verás cómo un puntero se divide en dos. Pulsa «Repetir» para volver a ver la animación. Solo se reproduce en la consola. El ratón del sistema permanece en su sitio y las sesiones siguen inactivas. Si tienes desactivadas las animaciones de Windows, puedes reproducirla a mano.
+• «Cursores activos» muestra el aspecto de A y B. Pulsa uno para cambiarlo. Encontrarás la «Ayuda» en la esquina inferior izquierda.
+
+Personalizar cada puntero
+1. Abre «Cursores» o pulsa «Cambiar» en una tarjeta de «Dispositivos». Arriba, elige A, B u otro ratón físico o numerado del menú de la derecha. El borde de color señala el ratón que estás configurando.
+2. Selecciona un esquema a la izquierda y pulsa «Aplicar a A» o «Aplicar a B». El cursor se adapta a los cuadros de texto, botones y cursores estándar que reconoce. En los controles dibujados por la propia aplicación puede mantenerse el cursor de selección.
+3. Para fijar una sola imagen, pulsa su miniatura. El pequeño triángulo identifica los cursores animados. Pasa el ratón por encima para ver la animación. En «Todos los cursores» puedes buscar por nombre, función, esquema o la palabra «Animado».
+4. Ajusta el tamaño de cada puntero del 75 % al 200 % y elige si quieres ver su etiqueta. Los cursores completamente transparentes siempre conservan la etiqueta. «Restaurar» solo restablece el puntero seleccionado.
+5. Los cambios se guardan automáticamente en el equipo. Puedes cambiar el aspecto de un ratón extra mientras lo usas. Para cambiar el de un dispositivo físico, sal antes del espacio de trabajo. En la práctica, el cursor de A solo cambia dentro de su propio lienzo. El resto de los programas conserva el cursor del sistema.
+
+Crear y gestionar esquemas
+• «＋ Nuevo» toma como punto de partida el esquema que estás viendo. Ponle un nombre y combina imágenes para la flecha, el texto, los vínculos y otras funciones. Pulsa «Guardar esquema». Luego selecciona un ratón y aplica el esquema.
+• En «Archivos» puedes agrupar varios archivos .cur y .ani o elegir un ZIP. En «Carpetas» puedes seleccionar varias carpetas. Cada subcarpeta con cursores formará un esquema. También puedes arrastrar archivos o carpetas a la biblioteca.
+• Los esquemas personalizados aparecen en verde a la izquierda. «Editar» permite cambiarles el nombre y configurar 17 funciones. «Quitar» los retira de la biblioteca y conserva los archivos originales. Los ratones que los usaban recuperan su aspecto predeterminado.
+• Al abrir la aplicación se leen el esquema actual de Windows, los esquemas registrados, las carpetas de cursores del sistema y el último índice local. Si añades o mueves cursores en otros lugares, pulsa «Buscar en PC». La aplicación busca archivos .cur y .ani accesibles en los discos fijos locales, descarta duplicados por contenido y omite los scripts de instalación. Usa Esc para cancelar.
+• El índice local hace referencia a las rutas originales. Si piensas mover los archivos, impórtalos antes con «Archivos» o guárdalos como un esquema nuevo. Las plantillas vectoriales de Windows y las imágenes integradas siguen procediendo del equipo. En los cursores de Windows que invierten colores, las zonas invertidas se representan con colores fijos de alto contraste.
+
+Practicar con dos punteros
+1. Entra en «Dos punteros» y pulsa «Practicar». Aparecerán dos lienzos contiguos.
+2. Mantén pulsado el botón izquierdo y dibuja en A. El puntero B dibujará, hará clic y usará la rueda en un ciclo automático.
+3. Mantén el botón izquierdo de A pulsado mientras B dibuja. B seguirá dibujando sin esperar a que lo sueltes.
+4. Cierra cualquiera de los dos lienzos para terminar. También puedes pulsar Ctrl + Alt + F9 para detener todos los ratones de la consola.
+Si haces clic en B y lo llevas a primer plano, la práctica se pausará. Vuelve a A y mantén el lienzo B despejado.
+
+Usar varios ratones y teclados físicos
+1. En «Dispositivos», desmarca «Controlar B con teclado». Pulsa «＋ Añadir ratón» tantas veces como necesites.
+2. En la tarjeta A, pulsa «Mover para vincular». Espera un instante y mueve solo el ratón que quieras asignar a A. Repite con B, C y los demás. Cada dispositivo se puede emparejar una sola vez. Para quitar una tarjeta añadida, usa la × de su esquina superior derecha.
+3. Si quieres escribir, pulsa «Vincular con Espacio» y luego la barra espaciadora del teclado correspondiente. Vincular un teclado es opcional.
+4. Puedes dejar «Nuevo lienzo» como destino o pulsar «Actualizar» y elegir para cada ratón una ventana estándar ya abierta. Mantén las ventanas visibles y separadas.
+5. Pulsa el botón de inicio de la esquina inferior derecha y mantén la consola en primer plano hasta que termine el cambio de interfaz. Cada ratón se moverá dentro de su ventana. La franja superior indica el estado de las pulsaciones.
+6. Haz clic en el campo inferior de cada lienzo para escribir letras del alfabeto inglés, números y signos de puntuación. También puedes usar las flechas, Retroceso, Supr, Inicio y Fin. Los métodos de entrada de chino y los atajos del portapapeles y del sistema quedan fuera de la compatibilidad actual.
+7. Para salir, pulsa Esc o F12 en cualquier teclado. También puedes mantener pulsados ambos botones de un ratón emparejado durante unos 1,2 segundos. Es preferible usar el teclado, ya que pulsar los botones puede provocar un clic en el destino antes de salir.
+
+Usar un solo ratón físico
+En «Dispositivos», marca «Controlar B con teclado». Vincula el ratón A y el teclado B. Si ese teclado ya está vinculado a A, pulsa primero la × que aparece junto al teclado A.
+Las flechas permiten hacer ajustes precisos. Mantenlas pulsadas para acelerar. Espacio equivale al botón izquierdo. Para arrastrar, mantén pulsada la barra espaciadora mientras usas las flechas. X equivale al botón derecho y Re Pág / Av Pág a la rueda.
+En este modo el teclado B se dedica al puntero auxiliar. Puedes dejar A sin teclado.
+
+Controlar varios ratones desde tu propio programa
+Crea un ratón en «Ratones extra», selecciona su fila y pulsa «Copiar nombre». Cada ratón admite un solo programa o el control con teclado de la consola en cada momento. Solo el usuario actual puede usar la conexión. Comparte el nombre únicamente con programas de confianza.
+Con Node.js 18 o posterior, crea un ratón con «Nuevo lienzo». Desde la carpeta que contiene el directorio sdk, ejecuta el siguiente comando sustituyendo el argumento por el nombre copiado.
+
+    node .\sdk\practice.cjs NOMBRE_DE_CONEXION
+
+Puedes pasar varios nombres separados por espacios para actuar en varios lienzos de práctica a la vez. Mantén despejados los lienzos, sin que los tapen la consola, el terminal u otras ventanas. Consulta SDK.md para ver el protocolo y los ejemplos.
+Cuando detengas la sesión, caducará el nombre de conexión. Cierra las conexiones que ya no uses.
+
+Modos de entrada, compatibilidad y privacidad
+• «Dos punteros» y «Ratones extra» conservan el ratón de Windows y la entrada normal en primer plano. Cada puntero adicional envía mensajes estándar de Windows a su ventana de destino.
+• «Dispositivos» mantiene un espacio de trabajo transparente en primer plano y dirige la entrada física a las ventanas asignadas sin activarlas por turnos. Durante la sesión, los dispositivos sin vincular no pueden interactuar con el escritorio de forma normal. Sal del modo para recuperar el control.
+• Windows debe identificar cada dispositivo por separado. Si un receptor compartido presenta varios ratones como un solo dispositivo, no se pueden separar. Algunos paneles táctiles, lápices y mandos remotos carecen de un identificador útil.
+• Solo se admite el área cliente de las ventanas que acepten estos mensajes. Los menús emergentes, los marcos, las aplicaciones con permisos de administrador y los juegos que lean el cursor real o Raw Input pueden comportarse de forma distinta o ignorar los eventos. Prueba primero en un lienzo. Evita usar el programa en campos de contraseña u otras ventanas sensibles.
+• Si el puntero desaparece, comprueba si su ventana está tapada, minimizada o en primer plano. Al cerrar una ventana, perder el foco del espacio de trabajo o desconectar un dispositivo emparejado puede detenerse la sesión afectada.
+• En %LOCALAPPDATA%\SickPointer, language.txt guarda el idioma elegido manualmente. El archivo devices.json guarda las huellas de los identificadores de dispositivo, la velocidad y las opciones del teclado. pointers.json almacena el aspecto de cada ratón y los esquemas personalizados. PointerFiles contiene copias de los cursores importados a mano. cursor-index.json conserva las rutas de los archivos de cursor adicionales. La aplicación no registra el texto tecleado ni el contenido de la pantalla.

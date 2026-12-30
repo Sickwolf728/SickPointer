@@ -53,7 +53,7 @@ internal sealed class CursorLibrary
 
     internal void Import(CursorImport import)
     {
-        if (settings.Themes.Count + import.Packs.Count > 256) throw new InvalidOperationException("最多保存 256 套自定义指针。");
+        if (settings.Themes.Count + import.Packs.Count > 256) throw new InvalidOperationException(T("CustomLimit"));
         try
         {
             foreach (var (asset, data) in import.Data) store.Copy(asset, data);
@@ -69,15 +69,15 @@ internal sealed class CursorLibrary
     internal SavedTheme? Definition(string id) => settings.Themes.Find(t => t.Id == id);
     internal string Edit(string? id, string name, Dictionary<CursorRole, string> overrides)
     {
-        if (id == null && settings.Themes.Count >= 256) throw new InvalidOperationException("最多保存 256 套自定义指针。");
+        if (id == null && settings.Themes.Count >= 256) throw new InvalidOperationException(T("CustomLimit"));
         var original = id == null ? new SavedTheme("mine-" + Guid.NewGuid().ToString("N"), "", [], [], []) :
-            Definition(id) ?? throw new InvalidOperationException("只能编辑自己添加的方案。");
+            Definition(id) ?? throw new InvalidOperationException(T("EditRestricted"));
         name = CursorImport.Title(name);
         if (Catalog.Themes.Any(t => t.Id != id && name.Equals(t.Name, StringComparison.CurrentCultureIgnoreCase)))
-            throw new InvalidOperationException("该名称已被使用，请换一个名称。");
+            throw new InvalidOperationException(T("NameTaken"));
         if (overrides.Any(p => !Enum.IsDefined(p.Key)) ||
             (id == null && string.IsNullOrEmpty(overrides.GetValueOrDefault(CursorRole.Arrow))))
-            throw new InvalidDataException("请设置正常选择指针。");
+            throw new InvalidDataException(T("MissingArrow"));
         var files = original.Files.ToList();
         List<SavedAsset> added = [];
         try
@@ -86,13 +86,13 @@ internal sealed class CursorLibrary
             {
                 if (hash.Length == 0 || files.Any(f => f.Hash == hash)) continue;
                 var asset = Catalog.Unique.Find(a => a.Id == hash) ?? Catalog.Themes[0].Entries.Find(e => e.Asset.Id == hash)?.Asset
-                    ?? throw new InvalidDataException("选中的指针已不可用。");
+                    ?? throw new InvalidDataException(T("CursorGone"));
                 string extension = asset.Builtin ? ".builtin" : Path.GetExtension(asset.File).ToLowerInvariant();
                 var saved = new SavedAsset(asset.Name, hash, extension);
                 if (extension is ".cur" or ".ani")
                 {
                     byte[] data = CursorFile.Read(asset.File);
-                    if (CursorAsset.Hash(data) != hash) throw new InvalidDataException("源文件已更改，请重新扫描。");
+                    if (CursorAsset.Hash(data) != hash) throw new InvalidDataException(T("SourceChanged"));
                     store.Copy(saved, data);
                     added.Add(saved);
                 }
@@ -110,7 +110,7 @@ internal sealed class CursorLibrary
     }
     internal void Remove(string id)
     {
-        var original = Definition(id) ?? throw new InvalidOperationException("只能移除自己添加的方案。");
+        var original = Definition(id) ?? throw new InvalidOperationException(T("RemoveRestricted"));
         Commit(settings.Themes.Where(t => t.Id != id).ToList());
         store.Forget(original.Files, settings);
         Refresh();

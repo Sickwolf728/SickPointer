@@ -22,8 +22,8 @@ public partial class PanelWindow
     {
         var dialog = new OpenFileDialog
         {
-            Title = "多选指针组成一套，或选择 ZIP",
-            Filter = "指针和压缩包|*.cur;*.ani;*.zip|指针文件|*.cur;*.ani|ZIP 压缩包|*.zip",
+            Title = T("ChooseFiles"),
+            Filter = T("CursorFilter"),
             Multiselect = true,
             CheckFileExists = true
         };
@@ -31,7 +31,7 @@ public partial class PanelWindow
     }
     async void AddFolders(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "选择指针方案文件夹，可多选", Multiselect = true };
+        var dialog = new OpenFolderDialog { Title = T("ChooseFolders"), Multiselect = true };
         if (dialog.ShowDialog(this) == true) await AddPaths(dialog.FolderNames);
     }
 
@@ -39,14 +39,14 @@ public partial class PanelWindow
     {
         SidePointers.IsEnabled = HelpButton.IsEnabled = ChooseA.IsEnabled = ChooseB.IsEnabled = ActiveExtra.IsEnabled = Navigation.IsEnabled = Browser.IsEnabled = SeatControls.IsEnabled = NewPack.IsEnabled =
             ImportFiles.IsEnabled = ImportFolders.IsEnabled = !value;
-        IndexCursors.Content = value ? "取消" : "扫描本机";
+        IndexCursors.Content = value ? T("Cancel") : T("Scan");
     }
     internal async Task AddPaths(string[] paths)
     {
         if (libraryWork != null || session != null || busy) return;
         using var work = libraryWork = new CancellationTokenSource();
         LibraryBusy(true);
-        Notice("正在检查指针文件…");
+        Notice(T("CheckingFiles"));
         try
         {
             var import = await Task.Run(() => pointers.Prepare(paths, work.Token), work.Token);
@@ -55,12 +55,12 @@ public partial class PanelWindow
             pointers.Import(import);
             thumbnails.Clear();
             OpenBrowser(import.Packs[0].Id);
-            Notice($"已保存 {import.Packs.Count} 套、{import.Packs.Sum(t => t.Files.Count)} 个指针" +
-                (import.Skipped > 0 ? $"，跳过 {import.Skipped} 个不可用文件" : "") + "。点选图案或应用整套。");
+            Notice(T("ImportSummary", import.Packs.Count, import.Packs.Sum(t => t.Files.Count)) +
+                (import.Skipped > 0 ? T("SkippedImports", import.Skipped) : "") + T("ApplyHint"));
         }
-        catch (OperationCanceledException) { Notice("已取消添加"); }
+        catch (OperationCanceledException) { Notice(T("ImportCanceled")); }
         catch (Exception ex) when (CursorStore.Expected(ex) || ex is InvalidOperationException)
-        { Notice(ex is InvalidDataException or InvalidOperationException ? ex.Message : "无法添加方案，请检查文件和指针库目录。"); }
+        { Notice(ex is InvalidDataException or InvalidOperationException ? ex.Message : T("ImportFailed")); }
         finally { libraryWork = null; LibraryBusy(false); }
     }
 
@@ -71,10 +71,10 @@ public partial class PanelWindow
         string? pack = Browsing?.Id;
         using var work = libraryWork = new CancellationTokenSource();
         LibraryBusy(true);
-        Notice("正在扫描本机磁盘中的 .cur 和 .ani 文件…");
+        Notice(T("Scanning"));
         var progress = new Progress<int>(n =>
         {
-            if (work == libraryWork) Notice($"正在扫描本机，找到 {n} 个文件。按 Esc 取消。");
+            if (work == libraryWork) Notice(T("ScanProgress", n));
         });
         try
         {
@@ -85,13 +85,13 @@ public partial class PanelWindow
             thumbnails.Clear();
             OpenBrowser(pack);
             var lib = pointers.Catalog;
-            Notice($"已更新，共 {lib.Unique.Count} 个不同指针，含 {lib.Animated} 个动态指针。" +
-                (lib.Skipped > 0 ? $" 跳过 {lib.Skipped} 个不可用文件。" : "") +
-                (pointers.Fallback ? " 已恢复缺失指针的默认外观。" : ""));
+            Notice(T("ScanSummary", lib.Unique.Count, lib.Animated) +
+                (lib.Skipped > 0 ? T("SkippedFiles", lib.Skipped) : "") +
+                (pointers.Fallback ? T("RecoveredCursors") : ""));
         }
-        catch (OperationCanceledException) { Notice("已取消扫描，保留原来的指针库"); }
+        catch (OperationCanceledException) { Notice(T("ScanCanceled")); }
         catch (Exception ex) when (CursorStore.Expected(ex) || ex is InvalidOperationException)
-        { Notice("扫描未完成，保留原来的指针库。" + ex.Message); }
+        { Notice(T("ScanFailed") + ex.Message); }
         finally { libraryWork = null; LibraryBusy(false); }
     }
 
@@ -104,7 +104,7 @@ public partial class PanelWindow
     {
         var pack = Browsing;
         if (pack == null || pack.Source is PackSource.Builtin or PackSource.All)
-            pack = new("custom", "我的方案", PackSource.Imported, [new(pointers.Selected(editing).Asset, CursorRole.Arrow)]);
+            pack = new("custom", T("MyScheme"), PackSource.Imported, [new(pointers.Selected(editing).Asset, CursorRole.Arrow)]);
         EditPackDialog(pack, null);
     }
     void EditPackDialog(CursorTheme pack, SavedTheme? definition)
@@ -115,24 +115,24 @@ public partial class PanelWindow
         {
             string saved = pointers.Edit(definition?.Id, editor.PackName, editor.Roles);
             OpenBrowser(saved);
-            Notice(definition == null ? $"新方案已保存。点「整套应用到 {Letter}」即可使用。" :
-                "已保存方案。选用这套方案的鼠标会跟随新的角色设置。");
+            Notice(definition == null ? T("SchemeCreated", Letter) :
+                T("SchemeSaved"));
         }
         catch (Exception ex) when (CursorStore.Expected(ex) || ex is InvalidOperationException) { Notice(ex.Message); }
     }
     void RemoveTheme(object sender, RoutedEventArgs e)
     {
         if (Browsing is not { Source: PackSource.Imported } pack) return;
-        if (MessageBox.Show(this, $"从指针库移除「{pack.Name}」？使用它的鼠标将恢复默认。原始文件会保留。", "移除方案",
+        if (MessageBox.Show(this, T("ConfirmRemove", pack.Name), T("RemoveScheme"),
             MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         try
         {
             pointers.Remove(pack.Id);
             thumbnails.Clear();
             OpenBrowser();
-            Notice("已移除方案，保留原始文件。");
+            Notice(T("SchemeRemoved"));
         }
         catch (Exception ex) when (CursorStore.Expected(ex) || ex is InvalidOperationException)
-        { Notice("无法移除方案，请检查指针库目录。"); }
+        { Notice(T("RemoveFailed")); }
     }
 }

@@ -1,8 +1,10 @@
 # SICK Pointer
 
+简体中文 · [English](docs/en/README.md) · [日本語](docs/ja/README.md) · [한국어](docs/ko/README.md) · [Español](docs/es/README.md)
+
 **让多只鼠标在同一台 Windows 电脑上，分别操作不同的窗口。** 一只鼠标可以在左边的画布上按住拖动，另一只在右边点击或滚动。两边各有自己的位置、按键状态和光标外观。
 
-[下载便携版 · Windows x64](https://github.com/Sickwolf728/SickPointer/releases/download/v0.5.0/SickPointer-win-x64-portable.zip) · [全部版本与校验值](https://github.com/Sickwolf728/SickPointer/releases) · [快速开始](docs/快速开始.txt) · [技术思路](docs/技术思路.md) · [Node.js SDK](sdk/接入说明.md)
+[下载便携版 · Windows x64](https://github.com/Sickwolf728/SickPointer/releases/download/v0.6.0/SickPointer-win-x64-portable.zip) · [全部版本与校验值](https://github.com/Sickwolf728/SickPointer/releases) · [快速开始](docs/快速开始.txt) · [技术思路](docs/技术思路.md) · [Node.js SDK](sdk/接入说明.md)
 
 ![控制台中的双指针练习入口，绿色 A 与橙色 B 分别移动到两侧](docs/SickPointer.gif)
 
@@ -17,9 +19,15 @@
 
 鼠标数量没有预设上限。每只鼠标独占一个目标窗口，实际数量取决于 Windows 能区分的设备、可见窗口、屏幕空间和系统资源。可以为每只鼠标单独选择图案、调整大小和开关编号标记，也可以导入 CUR、ANI、文件夹或 ZIP，组合自己的光标方案。
 
+## 切换语言
+
+点击控制台右上角的 **地球图标**，选择简体中文、English、日本語、한국어 或 Español。首次启动默认跟随 Windows 的显示语言，遇到暂未支持的语言会使用英语。选择「跟随系统」可以恢复自动选择。
+
+空闲时，控制台会在原位置重新打开，保留当前页面和移动速度。已有鼠标在运行、正在配对或正在扫描指针时，软件会保存偏好，下次启动再切换，现有连接可以继续使用。
+
 ## 第一次试用
 
-1. 解压[便携版](https://github.com/Sickwolf728/SickPointer/releases/download/v0.5.0/SickPointer-win-x64-portable.zip)，运行 `SickPointer.exe`。如果已安装 .NET 8 桌面运行时，也可以下载[精简版](https://github.com/Sickwolf728/SickPointer/releases/download/v0.5.0/SickPointer-win-x64-release.zip)。
+1. 解压[便携版](https://github.com/Sickwolf728/SickPointer/releases/download/v0.6.0/SickPointer-win-x64-portable.zip)，运行 `SickPointer.exe`。如果已安装 .NET 8 桌面运行时，也可以下载[精简版](https://github.com/Sickwolf728/SickPointer/releases/download/v0.6.0/SickPointer-win-x64-release.zip)。
 2. 在 **独立鼠标** 页保留「新建练习窗口」，点两次 **＋ 开启鼠标**。把两块画布摆开，让控制台保持在前台。
 3. 选中第 1 只，点 **键盘控制**。用方向键移动，按住空格并移动即可画线。按 Esc 退出键控，再选第 2 只试试。
 4. 点第 1 行的 **停止**。第 2 只的编号、位置和连接名都会保留。
@@ -54,7 +62,7 @@ flowchart TD
 - 已在 Windows 11 x64 上验证。程序以普通用户权限运行，无需额外的输入驱动。
 - 目标需要支持标准 Win32 窗口消息。独占输入的游戏、提权程序和只读取真实光标位置的控件可能不响应。建议先用练习窗口验证。
 - 实体键盘支持基础英文、数字、标点和编辑键。中文输入法和系统组合键不在当前支持范围内。
-- 配对配置、指针方案和本机文件索引保存在 `%LOCALAPPDATA%\SickPointer`。本机管道限制在当前 Windows 用户下。请勿公开正在使用的连接名，分享截图前请遮住窗口标题与连接名。
+- 语言偏好、配对配置、指针方案和本机文件索引保存在 `%LOCALAPPDATA%\SickPointer`。本机管道限制在当前 Windows 用户下。请勿公开正在使用的连接名，分享截图前请遮住窗口标题与连接名。
 
 ## 从源码构建
 
@@ -63,7 +71,7 @@ flowchart TD
 ```powershell
 .\scripts\Build.ps1                 # 精简版
 .\scripts\Build.ps1 -SelfContained  # 自带运行时的便携版
-.\scripts\Verify.ps1 -Motion -Sdk   # 路由、界面、命名管道、移动和 SDK 测试
+.\scripts\Verify.ps1 -Motion -Sdk   # 路由、五语界面、命名管道、移动和 SDK 测试
 ```
 
 构建输出在 `release` 和 `portable` 目录，ZIP 包在项目根目录。多鼠标测试使用模拟输入驱动 48 个真实 Windows 测试窗口，并验证 48 条本机管道的独立性。这是测试规模，实际硬件数量与可用性能需在对应设备上验证。

@@ -28,6 +28,7 @@
 *.pfx
 *.snk
 devices.json
+language.txt
 pointers.json
 cursor-index.json
 PointerFiles/

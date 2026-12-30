@@ -1,0 +1,11 @@
+SICK Pointer   /   Windows x64   /   SickPointer.exe
+
+简体中文   点击右上角的地球图标切换语言。使用指南见 快速开始.txt
+English    Choose a language from the globe menu at the top right. See docs\en\QUICKSTART.txt
+日本語     右上の地球アイコンから言語を選択できます。使い方は docs\ja\QUICKSTART.txt
+한국어     오른쪽 위 지구본 아이콘을 눌러 언어를 선택하세요. 사용법은 docs\ko\QUICKSTART.txt
+Español    Elige el idioma en el menú del globo, arriba a la derecha. Guía en docs\es\QUICKSTART.txt
+
+Ctrl + Alt + F9   /   全部停止 · Stop all · すべて停止 · 모두 중지 · Detener todo
+
+https://github.com/Sickwolf728/SickPointer

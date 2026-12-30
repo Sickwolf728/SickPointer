@@ -77,7 +77,7 @@ internal static class CursorFile
     static int I32(ReadOnlySpan<byte> data, int offset) => BinaryPrimitives.ReadInt32LittleEndian(data[offset..]);
     static void Require(bool valid)
     {
-        if (!valid) throw new InvalidDataException("指针格式或尺寸不受支持。");
+        if (!valid) throw new InvalidDataException(T("UnsupportedCursor"));
     }
     internal static bool Supported(string name) =>
         name.EndsWith(".cur", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".ani", StringComparison.OrdinalIgnoreCase);
@@ -88,7 +88,7 @@ internal static class CursorFile
 
     internal static byte[] Read(string path)
     {
-        if (!Supported(path)) throw new InvalidDataException("请选择 .cur 或 .ani 文件。");
+        if (!Supported(path)) throw new InvalidDataException(T("ChooseCursor"));
         using var stream = File.OpenRead(path);
         return Read(stream, stream.Length);
     }

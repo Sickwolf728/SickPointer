@@ -18,6 +18,7 @@ internal static partial class Checks
         };
         PracticeCursor.Configure(start, library.Styles()[0]);
         start.Environment["SP_CHECK_PADS"] = "1";
+        start.Environment["SP_PAD_LANGUAGE"] = TextCatalog.Active;
         using var proc = Process.Start(start)!;
         nint hwnd = 0;
         bool Owned(nint h) => h != 0 && Win.GetWindowThreadProcessId(h, out var pid) != 0 && pid == proc.Id;
@@ -26,7 +27,7 @@ internal static partial class Checks
             WaitFor(() =>
             {
                 if (proc.HasExited) throw new Exception($"Early exit {proc.ExitCode}");
-                hwnd = Win.TopLevels().FirstOrDefault(h => Owned(h) && Win.Name(h).Contains("A 练习窗口"));
+                hwnd = Win.TopLevels().FirstOrDefault(h => Owned(h) && Win.Name(h).StartsWith(PracticePad.Caption(0), StringComparison.Ordinal));
                 return hwnd != 0;
             }, 12000, "published offscreen pad startup");
             bool hasBounds = Win.ClientBounds(hwnd, out var client);
@@ -48,7 +49,8 @@ internal static partial class Checks
             Post(Win.LDown, 1, paper.Left + 5, paper.Top + 10);
             for (int i = 0; i < 200; i++) Post(Win.MouseMove, 1, paper.Left + 5 + i, paper.Top + 10);
             Post(Win.LUp, 0, paper.Left + 205, paper.Top + 10);
-            WaitFor(() => Win.Name(hwnd).Contains("轨迹 1  点击 1  滚轮 0  steps 200"), 4500, "published hover, click and drag");
+            string stats = TextCatalog.T("PadStats", PracticePad.Caption(0), 1, 1, 0);
+            WaitFor(() => Win.Name(hwnd).Contains(stats + "  steps 200"), 4500, "published hover, click and drag");
             Check(Win.GetForegroundWindow() != hwnd, "published pad handles 1600 hovers, role change, one click and 200-step drag");
         }
         finally

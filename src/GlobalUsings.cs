@@ -11,3 +11,4 @@ global using Point = System.Drawing.Point;
 global using Rect = System.Drawing.Rectangle;
 global using Forms = System.Windows.Forms;
 global using Drawing = System.Drawing;
+global using static SickPointer.TextCatalog;

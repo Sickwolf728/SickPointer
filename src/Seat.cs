@@ -20,7 +20,7 @@ internal static class Seat
     }
     internal static string Title(int seat) => seat switch
     {
-        <= FirstLocal => "独立鼠标 " + Name(seat),
-        _ => Name(seat) + " 实体鼠标"
+        <= FirstLocal => T("LocalSeat", Name(seat)),
+        _ => T("PhysicalSeat", Name(seat))
     };
 }

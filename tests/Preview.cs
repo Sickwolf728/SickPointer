@@ -127,12 +127,11 @@ internal static partial class Checks
         }
     }
     // Capture only the control panel's visual tree.
-    static void ExportAnimation(PanelWindow panel)
+    static void ExportAnimation(PanelWindow panel, string path = "artifacts/SICK-Pointer.gif")
     {
         var element = (System.Windows.FrameworkElement)panel.Content;
         const int steps = 37;
         var palette = new PreviewPalette();
-        string path = "artifacts/SICK-Pointer.gif";
         using (var target = new BinaryWriter(File.Create(path)))
         {
             target.Write("GIF89a"u8);

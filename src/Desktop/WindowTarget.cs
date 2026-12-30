@@ -45,7 +45,7 @@ internal sealed class WindowLifetime : IDisposable
         };
         // EVENT_OBJECT_DESTROY only. No DLL injection into the target.
         hook = SetWinEventHook(0x8001, 0x8001, 0, callback, target.Pid, target.Tid, 0);
-        if (hook == 0) throw new InvalidOperationException("无法监视窗口关闭状态，请重新选择。");
+        if (hook == 0) throw new InvalidOperationException(T("WatchFailed"));
     }
     public void Dispose()
     {

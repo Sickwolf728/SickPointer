@@ -15,7 +15,7 @@ internal sealed class CursorImport
     internal static string Title(string value)
     {
         var text = new string(value.Where(c => !char.IsControl(c)).ToArray()).Trim();
-        return string.IsNullOrWhiteSpace(text) ? "我的指针" : text[..Math.Min(48, text.Length)];
+        return string.IsNullOrWhiteSpace(text) ? T("MyCursors") : text[..Math.Min(48, text.Length)];
     }
 
     internal static CursorImport Read(IEnumerable<string> selection, IEnumerable<string> existing, CancellationToken cancel = default)
@@ -32,7 +32,7 @@ internal sealed class CursorImport
                 {
                     var groups = Directory.EnumerateFiles(path, "*", CursorDiscovery.Options(12))
                         .Where(CursorFile.Supported).Take(1025).ToArray();
-                    if (groups.Length > 1024) throw new InvalidOperationException("一次最多添加 1024 个指针。");
+                    if (groups.Length > 1024) throw new InvalidOperationException(T("FileLimit"));
                     foreach (var group in groups.GroupBy(f => Path.GetDirectoryName(f)!, StringComparer.OrdinalIgnoreCase))
                         result.Folder(new DirectoryInfo(group.Key).Name, group.ToArray(), cancel);
                 }
@@ -45,18 +45,18 @@ internal sealed class CursorImport
         if (loose.Count > 0)
         {
             string name = loose.Count == 1 ? Path.GetFileNameWithoutExtension(loose[0]) :
-                Path.GetFileName(Path.GetDirectoryName(loose[0])) ?? "我的指针";
+                Path.GetFileName(Path.GetDirectoryName(loose[0])) ?? T("MyCursors");
             result.Folder(name, loose.ToArray(), cancel);
         }
         cancel.ThrowIfCancellationRequested();
-        if (result.Packs.Count == 0) throw new InvalidDataException("没有可导入的指针。请检查 .cur、.ani 文件或压缩包。");
+        if (result.Packs.Count == 0) throw new InvalidDataException(T("NothingToImport"));
         return result;
     }
 
     SavedAsset Validate(string name, Stream stream, long length)
     {
         if (++count > 1024 || length < 0 || length > 128 * 1024 * 1024 - total)
-            throw new InvalidOperationException("一次最多添加 1024 个指针，合计不超过 128 MB。");
+            throw new InvalidOperationException(T("ImportLimit"));
         total += length;
         var bytes = CursorFile.Read(stream, length);
         CursorFile.Decode(bytes);
@@ -67,7 +67,7 @@ internal sealed class CursorImport
     void Finish(string title, List<SavedAsset> assets, string[] order)
     {
         if (assets.Count == 0) return;
-        if (Packs.Count == 64) throw new InvalidOperationException("一次最多添加 64 套指针。");
+        if (Packs.Count == 64) throw new InvalidOperationException(T("SchemeLimit"));
         string name = Title(title);
         string stem = name[..Math.Min(40, name.Length)];
         for (int i = 2; !taken.Add(name); ++i) name = $"{stem} ({i})";
@@ -92,7 +92,7 @@ internal sealed class CursorImport
     void Zip(string file, CancellationToken cancel)
     {
         using var zip = ZipFile.OpenRead(file);
-        if (zip.Entries.Count > 8192) throw new InvalidDataException("压缩包内的文件过多。");
+        if (zip.Entries.Count > 8192) throw new InvalidDataException(T("ZipLimit"));
         var entries = zip.Entries.Select(e => (Zip: e, Key: e.FullName.Replace('\\', '/'))).Where(e =>
             !e.Key.StartsWith('/') && !e.Key.Contains(':') && !e.Key.Split('/').Contains("..") &&
             !e.Key.StartsWith("__MACOSX/") && !e.Zip.Name.StartsWith("._") &&

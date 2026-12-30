@@ -44,7 +44,7 @@ public partial class PanelWindow
             EnsureHotkey();
             if (target == null)
             {
-                Notice("正在打开练习窗口…");
+                Notice(T("OpeningPad"));
                 var opening = practice = new PracticeWindows();
                 var pads = await opening.Open(LayoutPads([seat], []), [seat]);
                 if (opening != practice || closing) return;
@@ -60,7 +60,7 @@ public partial class PanelWindow
             LinkList.Items.Add(row);
             LinkList.SelectedItem = row;
             LinkList.ScrollIntoView(row);
-            Notice($"已开启鼠标 {Seat.Name(seat)}。可以继续添加，或在下方选择键盘控制。");
+            Notice(T("MouseStarted", Seat.Name(seat)));
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { if (request == startup) Notice(ex.Message); }
@@ -84,12 +84,12 @@ public partial class PanelWindow
         var panel = new DockPanel();
         var stop = new WpfButton
         {
-            Content = "停止", FontSize = 13, Padding = new Thickness(12, 5, 12, 5),
+            Content = T("Stop"), FontSize = 13, Padding = new Thickness(12, 5, 12, 5),
             Foreground = Color("#FFB6B4"), Background = Color("#512D2D"),
-            ToolTip = "只停止" + Seat.Title(link.Seat)
+            ToolTip = T("StopOnly", Seat.Title(link.Seat))
         };
-        System.Windows.Automation.AutomationProperties.SetName(stop, "停止" + Seat.Title(link.Seat));
-        stop.Click += (_, _) => StopLink(link.Seat, "已停止");
+        System.Windows.Automation.AutomationProperties.SetName(stop, T("StopSeat", Seat.Title(link.Seat)));
+        stop.Click += (_, _) => StopLink(link.Seat, T("Stopped"));
         DockPanel.SetDock(stop, Dock.Right);
         panel.Children.Add(stop);
         link.Status.Foreground = (Brush)FindResource("Muted");
@@ -98,7 +98,7 @@ public partial class PanelWindow
         panel.Children.Add(link.Status);
         panel.Children.Add(new TextBlock
         {
-            Text = "鼠标 " + Seat.Name(link.Seat), Foreground = Accent(link.Seat), FontWeight = FontWeights.SemiBold,
+            Text = T("MouseName", Seat.Name(link.Seat)), Foreground = Accent(link.Seat), FontWeight = FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center, MinWidth = 82, Margin = new Thickness(0, 0, 10, 0)
         });
         panel.Children.Add(new TextBlock
@@ -117,16 +117,16 @@ public partial class PanelWindow
     void ShowLinkDetails()
     {
         var link = SelectedLink;
-        MouseCount.Text = $"已开启 {links.Count} 只";
+        MouseCount.Text = T("ActiveCount", links.Count);
         EmptyLinks.Visibility = links.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        SelectedMouse.Text = link == null ? "本机接口" : Seat.Title(link.Seat) + "    ·    本机接口";
-        Endpoint.Text = link?.Session.Endpoint ?? "开启后生成，停止时失效";
+        SelectedMouse.Text = link == null ? T("LocalApi") : Seat.Title(link.Seat) + "    ·    " + T("LocalApi");
+        Endpoint.Text = link?.Session.Endpoint ?? T("EndpointHint");
         LinkStyle.Tag = link?.Seat;
         LinkStyle.IsEnabled = Copy.IsEnabled = !busy && link != null;
-        ControlKeys.Content = controlled == null ? "键盘控制" : "退出键控";
+        ControlKeys.Content = controlled == null ? T("KeyboardControl") : T("ExitKeys");
         LinkHint.Text = controlled != null
-            ? "保持控制台在前台。方向键移动，空格左击，X 右击，PgUp / PgDn 滚动。Esc 退出键控。"
-            : "每只鼠标有独立的连接名，只交给信任的本机程序。目标在前台或被遮挡时会让出控制。";
+            ? T("KeyInstructions")
+            : T("EndpointPrivacy");
         UpdateLinkStatus();
     }
     void UpdateLinkStatus()
@@ -151,19 +151,19 @@ public partial class PanelWindow
     void CopyEndpoint(object sender, RoutedEventArgs e)
     {
         if (SelectedLink is not { } link) return;
-        try { Clipboard.SetText(link.Session.Endpoint); Notice($"已复制鼠标 {Seat.Name(link.Seat)} 的连接名"); }
-        catch (ExternalException) { Notice("剪贴板忙，请手动复制连接名。"); }
+        try { Clipboard.SetText(link.Session.Endpoint); Notice(T("EndpointCopied", Seat.Name(link.Seat))); }
+        catch (ExternalException) { Notice(T("ClipboardBusy")); }
     }
 
     void ToggleKeys(object sender, RoutedEventArgs e)
     {
         if (controlled != null) { EndKeys(); return; }
         if (busy || SelectedLink is not { } link) return;
-        if (!link.Session.BeginKeys(Speed.Value)) { Notice("本机程序正在控制这只鼠标。"); return; }
+        if (!link.Session.BeginKeys(Speed.Value)) { Notice(T("LocalBusy")); return; }
         controlled = link;
         ControlKeys.Focus();
         ShowLinkDetails();
-        Notice($"正在控制鼠标 {Seat.Name(link.Seat)}，按 Esc 退出键控。");
+        Notice(T("Controlling", Seat.Name(link.Seat)));
     }
     void EndKeys()
     {
@@ -171,7 +171,7 @@ public partial class PanelWindow
         controlled.Session.EndKeys();
         controlled = null;
         ShowLinkDetails();
-        Notice("已退出键盘控制");
+        Notice(T("KeysOff"));
     }
     bool ControlKey(KeyEventArgs e, bool up)
     {

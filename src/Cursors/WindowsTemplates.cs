@@ -38,7 +38,7 @@ internal static class WindowsTemplates
     internal static CursorAnimation Decode(string path, double scale)
     {
         if (!Available().Any(f => f.Path.Equals(path, StringComparison.OrdinalIgnoreCase))
-            || new FileInfo(path).Length > 65536) throw new InvalidDataException("系统模板不可用。");
+            || new FileInfo(path).Length > 65536) throw new InvalidDataException(T("TemplateMissing"));
         var hotspot = CursorFile.Decode(CursorFile.Read(Companion(path)), 1, true).At(0);
         int width = Math.Clamp((int)Math.Round(32 * scale), 1, 256);
         var tip = new Point((int)Math.Round(hotspot.Tip.X * (double)width / hotspot.Width),
@@ -51,7 +51,7 @@ internal static class WindowsTemplates
             MaxCharactersInDocument = 65536
         });
         var root = XDocument.Load(reader).Root;
-        if (root?.Attribute("viewBox")?.Value != "0 0 32 32") throw new InvalidDataException("系统模板尺寸不受支持。");
+        if (root?.Attribute("viewBox")?.Value != "0 0 32 32") throw new InvalidDataException(T("TemplateSize"));
         DrawingVisual visual = new();
         using (var context = visual.RenderOpen())
         {
@@ -90,7 +90,7 @@ internal static class WindowsTemplates
                             "M " + element.Attribute("points")?.Value + (tag == "polygon" ? " Z" : "");
                         if (d != null) context.DrawGeometry(fill, outline, Geometry.Parse("F1 " + d));
                         break;
-                    default: throw new InvalidDataException("系统模板包含不支持的形状。");
+                    default: throw new InvalidDataException(T("TemplateShape"));
                 }
             }
             context.Pop();
@@ -99,7 +99,7 @@ internal static class WindowsTemplates
         bitmap.Render(visual);
         var pixels = new byte[width * width * 4];
         bitmap.CopyPixels(pixels, width * 4, 0);
-        if (pixels.All(b => b == 0)) throw new InvalidDataException("系统模板为空。");
+        if (pixels.All(b => b == 0)) throw new InvalidDataException(T("TemplateEmpty"));
         return CursorAnimation.Still(new(width, width, tip, pixels));
     }
 }

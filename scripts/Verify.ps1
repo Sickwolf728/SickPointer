@@ -18,6 +18,7 @@ try {
         if($LASTEXITCODE -ne 0) {throw "未通过 $Group"}
     }
     Invoke-PointerCheck -Group @('unit','cursors','visual')
+    Invoke-PointerCheck -Group @('languages')
     Invoke-PointerCheck -Group @('multi')
     Invoke-PointerCheck -Group @('multilinks')
     if ($Sdk) { Invoke-PointerCheck -Group @('multisdk') }

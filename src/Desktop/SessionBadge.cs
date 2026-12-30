@@ -57,7 +57,7 @@ internal sealed class SessionBadge : Forms.Form
         int offset = (int)(10 * scale);
         if (compact)
         {
-            Forms.TextRenderer.DrawText(g, $"按下 {pressed.Count(d => d)} / {seats.Length}", font,
+            Forms.TextRenderer.DrawText(g, T("PressedCount", pressed.Count(d => d), seats.Length), font,
                 new Rect(offset, 0, (int)(150 * scale), Height), CursorSprite.Accent(0), Forms.TextFormatFlags.VerticalCenter);
             offset += (int)(160 * scale);
         }
@@ -71,7 +71,7 @@ internal sealed class SessionBadge : Forms.Form
                 Forms.TextFormatFlags.VerticalCenter | Forms.TextFormatFlags.HorizontalCenter);
             offset += labelWidth;
         }
-        string hint = keyPointer ? "方向键移动 B  ·  空格左击  ·  X 右击    |    Esc 退出" : "实体键鼠    |    Esc 或 F12 退出";
+        string hint = keyPointer ? T("KeyboardBadge") : T("PhysicalBadge");
         Forms.TextRenderer.DrawText(g, hint, font, new Rect(offset, 0, Width - offset, Height),
             Drawing.Color.White, Forms.TextFormatFlags.VerticalCenter | Forms.TextFormatFlags.SingleLine);
     }

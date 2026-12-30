@@ -16,7 +16,7 @@ internal sealed class DeviceRouter
     {
         this.routes = new(routes);
         if (pointers.Values.DistinctBy(l => l.Target.Handle).Count() != pointers.Count)
-            throw new ArgumentException("每只鼠标需要不同的窗口。");
+            throw new ArgumentException(T("UniqueTargets"));
         lanes = new(pointers);
         keyboards = lanes.Keys.ToDictionary(i => i, _ => new SeatKeyboard());
         this.speed = Math.Clamp(speed, 0.25, 3);

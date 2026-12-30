@@ -4,7 +4,7 @@ namespace SickPointer;
 
 internal enum RunMode { Demo, Pair, Link }
 
-internal sealed class TargetBusyException() : InvalidOperationException("这个窗口已分配给其他鼠标，请选择另一个窗口。");
+internal sealed class TargetBusyException() : InvalidOperationException(T("TargetBusy"));
 
 internal sealed class Session : IDisposable
 {
@@ -35,12 +35,12 @@ internal sealed class Session : IDisposable
         get
         {
             if (lanes.Count == 0) return "";
-            if (Mode == RunMode.Pair) return $"{lanes.Count} 只鼠标";
+            if (Mode == RunMode.Pair) return T("MouseCount", lanes.Count);
             var lane = lanes.Values.First();
             if (lane.Suspended) return lane.Error;
             var position = $"({lane.Position.X}, {lane.Position.Y})";
-            if (Mode == RunMode.Demo) return "练习中    B " + position;
-            return (Keys != null ? "键盘控制" : Connected ? "已连接" : "待连接") + "    " + position;
+            if (Mode == RunMode.Demo) return T("PracticingB") + position;
+            return (Keys != null ? T("KeyboardControl") : Connected ? T("Connected") : T("Waiting")) + "    " + position;
         }
     }
     internal Session(Dispatcher ui, Action<string> stopped, CursorLibrary library, HashSet<nint>? ignored = null)
@@ -53,12 +53,12 @@ internal sealed class Session : IDisposable
     }
     void Watch(WindowTarget target)
     {
-        if (!target.Available(out _)) throw new InvalidOperationException("请重新选择一个可见窗口。");
+        if (!target.Available(out _)) throw new InvalidOperationException(T("ChooseVisible"));
         // Only one mouse may control a given window at a time.
         var lease = new Mutex(false, $@"Local\SickPointer.Window.v1.{target.Pid}.{target.Handle}", out bool created);
         if (!created) { lease.Dispose(); throw new TargetBusyException(); }
         watches.Add(lease);
-        watches.Add(new WindowLifetime(target, () => RequestStop("目标窗口已关闭")));
+        watches.Add(new WindowLifetime(target, () => RequestStop(T("TargetClosed"))));
     }
     PointerLane Add(WindowTarget target, int index, bool practice = false)
     {
@@ -112,7 +112,7 @@ internal sealed class Session : IDisposable
     {
         if (stopping || finished) return;
         if (surface != null && Win.GetForegroundWindow() != surface.Handle)
-        { RequestStop("工作区失去前台，已恢复普通输入"); return; }
+        { RequestStop(T("InputRestored")); return; }
         if (pipe?.Error.Length > 0) { RequestStop(pipe.Error); return; }
         surface?.Tick();
         if (badge != null) simultaneous |= badge.Report(lanes) > 1;
@@ -144,8 +144,8 @@ internal sealed class Session : IDisposable
         foreach (var l in lanes.Values) l.Dispose();
         foreach (var w in watches) w.Dispose();
         if (Mode == RunMode.Pair && lanes.Count != 0)
-            Summary = string.Join(" · ", lanes.Select(p => $"{Seat.Name(p.Key)} {p.Value.Count} 次")) +
-                (simultaneous ? " · 检测到同时按下" : "");
+            Summary = string.Join(" · ", lanes.Select(p => T("MouseClicks", Seat.Name(p.Key), p.Value.Count))) +
+                (simultaneous ? T("Simultaneous") : "");
         lanes.Clear();
         watches.Clear();
     }

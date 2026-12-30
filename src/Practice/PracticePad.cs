@@ -42,7 +42,7 @@ internal sealed class PracticePad : Forms.Form
             BorderStyle = Forms.BorderStyle.FixedSingle,
             BackColor = Color("#303030"),
             ForeColor = Drawing.Color.White,
-            PlaceholderText = "点击这里测试键盘输入",
+            PlaceholderText = T("TestKeyboard"),
             Font = new Drawing.Font("Microsoft YaHei UI", 11),
             MaxLength = 240,
             ShortcutsEnabled = false
@@ -57,8 +57,8 @@ internal sealed class PracticePad : Forms.Form
         if (owner > 0) lifeTimer.Start();
     }
     protected override bool ShowWithoutActivation => true;
-    internal static string Caption(int seat) => $"SICK Pointer  ·  {Seat.Name(seat)} 练习窗口";
-    void UpdateCaption() => Text = $"{Caption(seat)}   |   轨迹 {lines}  点击 {clicks}  滚轮 {wheel}" +
+    internal static string Caption(int seat) => T("PadCaption", Seat.Name(seat));
+    void UpdateCaption() => Text = T("PadStats", Caption(seat), lines, clicks, wheel) +
         (testCounters ? $"  steps {moves} {source}" : "");
     protected override Forms.CreateParams CreateParams
     {
@@ -123,9 +123,9 @@ internal sealed class PracticePad : Forms.Form
         int badge = (int)(s * Math.Max(34, 12 + 12 * name.Length));
         g.FillEllipse(tint, x, h * 6 / 100, badge, (int)(s * 34));
         TextAt(g, name, new(x, h * 6 / 100, badge, (int)(s * 34)), 17 * s, BackColor, true, true);
-        TextAt(g, seat < 0 ? "独立鼠标" : seat == 0 ? "主指针" : "副指针",
+        TextAt(g, seat < 0 ? T("LocalTab") : seat == 0 ? T("Primary") : T("Secondary"),
             new(x + badge + (int)(s * 13), h * 4 / 100, w - x, h * 10 / 100), 22 * s, ForeColor, true);
-        TextAt(g, $"轨迹 {lines}    右击 {rightClicks}    滚轮 {wheel:+0;-0;0}", new(x, h * 13 / 100, w - 2 * x, h * 6 / 100), 13 * s, muted);
+        TextAt(g, T("PadCounters", lines, rightClicks, wheel), new(x, h * 13 / 100, w - 2 * x, h * 6 / 100), 13 * s, muted);
         g.FillRectangle(paper, Paper);
         var state = g.Save();
         g.SetClip(Paper);
@@ -133,7 +133,7 @@ internal sealed class PracticePad : Forms.Form
             for (int u = Paper.Left + 12; u < Paper.Right; u += Math.Max(12, (int)(s * 20)))
                 for (int v = Paper.Top + 12; v < Paper.Bottom; v += Math.Max(12, (int)(s * 20))) g.FillEllipse(grid, u, v, 2, 2);
         if (ink.Count == 0)
-            TextAt(g, "按住左键画线，右击清空", Paper, 15 * s, muted, false, true);
+            TextAt(g, T("DrawPaper"), Paper, 15 * s, muted, false, true);
         using var pen = new Drawing.Pen(accent, s * 3.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
         foreach (var line in ink)
         {
@@ -142,14 +142,14 @@ internal sealed class PracticePad : Forms.Form
         }
         g.Restore(state);
         g.FillRectangle(tint, CountButton);
-        TextAt(g, $"点击  +{clicks}", CountButton, 16 * s, BackColor, true, true);
+        TextAt(g, T("ClickCounter", clicks), CountButton, 16 * s, BackColor, true, true);
         var bar = new Rect((int)(w * .51), CountButton.Top, w - x - (int)(w * .51), CountButton.Height);
         g.FillRectangle(paper, bar);
         int n = (wheel % 10 + 10) % 10 + 1;
         int step = bar.Width / 12;
         for (int i = 0; i < 10; i++)
             g.FillRectangle(i < n ? tint : Drawing.Brushes.DimGray, bar.X + step + i * step, bar.Y + bar.Height / 3, Math.Max(3, step - 4), bar.Height / 3);
-        TextAt(g, "返回控制台可停止  ·  Ctrl + Alt + F9", new(x, (int)(h * .92), w - 2 * x, (int)(h * .065)), 12 * s, muted);
+        TextAt(g, T("PadStopHint"), new(x, (int)(h * .92), w - 2 * x, (int)(h * .065)), 12 * s, muted);
     }
 
     protected override void WndProc(ref Forms.Message m)
@@ -256,16 +256,18 @@ internal sealed class PracticeWindows : IDisposable
     internal async Task<WindowTarget[]> Open(Rect[] bounds, int[] seats, PointerStyle? activeA = null)
     {
         if (bounds.Length != seats.Length || seats.Length == 0)
-            throw new InvalidOperationException("没有足够的空白区域容纳练习窗，请调整窗口布局。");
+            throw new InvalidOperationException(T("NoRoom"));
         for (int i = 0; i < seats.Length; ++i)
         {
             var box = bounds[i];
             var info = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+            // A queued preference must not change the caption expected by the running parent.
+            info.Environment["SP_PAD_LANGUAGE"] = TextCatalog.Active;
             PracticeCursor.Configure(info, seats[i] == 0 ? activeA : null);
             info.ArgumentList.Add("--pad");
             foreach (int n in new[] { seats[i], box.Left, box.Top, box.Width, box.Height, Environment.ProcessId })
                 info.ArgumentList.Add(n.ToString());
-            var process = Process.Start(info) ?? throw new InvalidOperationException("无法启动练习窗口。");
+            var process = Process.Start(info) ?? throw new InvalidOperationException(T("PadFailed"));
             children.Add(new Child(process, seats[i]));
         }
         var pending = children.ToDictionary(c => (uint)c.Process.Id);
@@ -273,7 +275,7 @@ internal sealed class PracticeWindows : IDisposable
         {
             await Task.Delay(50);
             if (children.Count == 0) throw new OperationCanceledException();
-            if (children.Any(c => c.Process.HasExited)) throw new InvalidOperationException("练习窗口已关闭。");
+            if (children.Any(c => c.Process.HasExited)) throw new InvalidOperationException(T("PadClosed"));
             // An input indicator or auxiliary window can be reported as the
             // process's main HWND. Match both our child PID and its seat.
             foreach (var h in Win.TopLevels())
@@ -286,7 +288,7 @@ internal sealed class PracticeWindows : IDisposable
                 if (pending.Count == 0) return children.Select(c => c.Pad!).ToArray();
             }
         }
-        throw new TimeoutException("练习窗口启动超时。");
+        throw new TimeoutException(T("PadTimeout"));
     }
     public void Dispose()
     {

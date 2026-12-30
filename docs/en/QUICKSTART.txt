@@ -1,0 +1,72 @@
+SICK Pointer   /   Multi-mouse console for Windows   /   0.6.0
+
+Extract the ZIP and run SickPointer.exe on Windows 11 x64. The smaller build requires the .NET 8 Desktop Runtime. The portable build includes it. The app runs with standard user privileges and requires no extra drivers or virtual machine.
+
+The console follows your Windows display language and falls back to English. Use the globe menu at the top to choose a language. Select “System” to follow Windows again. The app saves your preference locally and switches immediately when idle. If a mouse is active or a pairing or scan is in progress, the new language takes effect the next time you open the app.
+
+EMERGENCY STOP
+Press Ctrl + Alt + F9 to stop all mice started by the console and restore normal input.
+
+Start one or more extra mice
+1. Open “Extra mice”, choose a target window, and click “＋ Start mouse”. Leave “New practice window” selected for a test run. Repeat with a different window each time. There’s no preset limit on the number of mice.
+2. Each extra mouse has a number. Your system mouse stays available. Keep each target visible and leave the spot under its pointer uncovered. You can assign a window to only one mouse at a time.
+3. Select a row and click “Keyboard control”. Keep the console in front. Move with the arrow keys, press Space to left-click or X to right-click, and use PgUp and PgDn to scroll. Press Esc or switch windows to exit keyboard control. You can also copy the pipe name and give it to a trusted local program.
+4. Click “Stop” in a row to stop only that mouse. The others keep their numbers and positions. Closing a target window automatically stops its extra mouse.
+5. Pipe names expire when you stop the corresponding mice. The practical number of mice depends on the available devices, visible windows, screen space, and system resources.
+
+Find your way around the console
+• Use the sidebar to open “Two pointers”, “Devices”, “Cursor library”, or “Extra mice”. Click the sidebar icon at the top left to collapse or expand it. The sidebar collapses automatically as you narrow the window.
+• On “Two pointers”, a single pointer splits into two. Click “Replay” to watch again. The animation runs entirely inside the console without starting a session or moving your system mouse. You can play it manually even when Windows animations are disabled.
+• “Current cursors” shows the styles for A and B. Click either one to change it. You can open “Help” at the bottom left at any time.
+
+Change the cursor for each mouse
+1. Open “Cursor library” or click “Change” on a mouse card under “Devices”. Choose A or B at the top, or use the menu on the right to pick another physical mouse or a numbered extra mouse. A colored border marks the mouse you’re editing.
+2. Choose a set on the left and click “Apply set to A” or “Apply set to B”. The cursor changes for recognized text boxes, buttons, and standard Windows cursor roles. Custom-drawn controls may keep showing the Normal Select cursor.
+3. To use a single image everywhere, click its thumbnail. A small triangle marks an animated cursor. Hover to preview it. In “All cursors”, search by name, role, set, or the word “Animated”.
+4. Set the size of each cursor from 75% to 200% and choose whether to show its ID badge. Fully transparent cursors always keep their badges. “Reset” affects only the mouse you’re editing.
+5. Changes are saved locally. You can change an extra mouse’s appearance while it runs. For physical devices, leave the workspace first. During practice, A’s custom cursor appears only inside its practice window. Other applications keep their normal Windows cursors.
+
+Create and manage cursor sets
+• “＋ New set” starts with the set you’re browsing. Name it, choose images for roles such as the arrow, text, and links, then click “Save set”. Select a mouse and apply your new set.
+• “Add files” lets you combine several .cur and .ani files into one set or import a ZIP. With “Add folders”, each subfolder containing cursors becomes a separate set. You can select multiple folders or drag files and folders directly into the library.
+• Custom sets appear in green on the left. Use “Edit” to rename a set or change its 17 roles. “Remove” takes the set out of the library and keeps your original files. Mice that used it return to their default appearance.
+• On startup, the library reads the current Windows cursor set, registered sets, system cursor folders, and the last saved scan index. If you add or move cursor files elsewhere, click “Scan PC”. This searches local fixed drives for accessible .cur and .ani files and checks file contents to remove duplicates from the results. Press Esc to cancel. The scan never runs installation scripts.
+• The local index points to the original files. If you plan to move them, import them with “Add files” or save a new set first. Windows vector templates and built-in artwork still come from local resources. For inverted Windows cursors, the app draws the inverted areas in fixed high-contrast colors.
+
+Practice with two pointers
+1. Open “Two pointers” and click “Start practice”. Two practice windows appear side by side.
+2. Hold the left mouse button and draw in A. The pointer in B draws, clicks, and scrolls in a loop.
+3. Try holding A’s left button down while B draws. B can continue while you keep drawing.
+4. Close either window to finish. Ctrl + Alt + F9 also stops all mice started by the console.
+If you click B and bring it to the foreground, the demo pauses. Return to A and keep B’s canvas uncovered.
+
+Pair physical mice and keyboards
+1. Open “Devices” and clear “Use the keyboard for B”. Click “＋ Add mouse” for each additional device you need.
+2. Click “Move to pair” on A’s card, wait a moment, then move only the mouse you want to assign to A. Repeat for B, C, and any others. Each device can be paired once. To remove an extra card, click the × at its upper right.
+3. To type, click “Press Space to pair” and press Space on the corresponding keyboard. Pairing a keyboard is optional.
+4. Leave “New practice window” selected to try the built-in canvases. To use existing windows, click “Refresh windows” and assign each mouse a different visible window. Arrange them so they don’t overlap.
+5. Click the start button at the bottom right. Keep the console in front until the workspace opens. Each mouse stays in its assigned window. The strip at the top shows which mice have a button down.
+6. Click the text field at the bottom of each practice window to enter English letters, numbers, and punctuation. Arrow keys, Backspace, Delete, Home, and End also work. Chinese input methods, clipboard shortcuts, and system shortcuts are currently unsupported.
+7. Press Esc or F12 on any keyboard to exit. You can also hold both left and right buttons on a paired mouse for about 1.2 seconds. Use the keyboard when possible, since pressing those buttons may send a normal click to the target before you exit.
+
+Use one physical mouse and one keyboard
+In “Devices”, select “Use the keyboard for B”. Pair mouse A and keyboard B. If that keyboard is already paired with A, click the × next to A’s keyboard first.
+Tap the arrow keys for fine adjustments or hold them to accelerate. Space acts as the left button. To drag, hold Space while pressing the arrow keys. X acts as the right button. PgUp and PgDn scroll.
+In this mode, B’s keyboard controls only the secondary pointer. A’s keyboard can stay unpaired.
+
+Control several mice from your own program
+In “Extra mice”, start a mouse, select its row, and click “Copy pipe name”. Each mouse accepts one client or keyboard control at a time. The pipe is restricted to the current Windows account. Share its name only with trusted programs.
+With Node.js 18 or later installed, start an extra mouse using “New practice window”. Open a terminal in the directory containing the sdk folder. Paste your pipe name in place of PIPE_NAME and run the command.
+
+    node .\sdk\practice.cjs PIPE_NAME
+
+Pass several pipe names separated by spaces to control multiple practice windows at once. Keep the console, terminal, and other windows clear of the canvases. See SDK.md for more examples and the protocol.
+Stopping the session invalidates the pipe name. Close connections when you’re done.
+
+Input modes, compatibility, and privacy
+• “Two pointers” and “Extra mice” keep your Windows system mouse and foreground input available. Each additional pointer sends standard Windows mouse messages to its assigned window.
+• “Devices” uses a transparent workspace to hold foreground focus and route physical input to the assigned windows. The target windows stay in place without taking turns in the foreground. Unpaired devices cannot interact with the desktop normally until you exit the workspace.
+• Pairing relies on the device interfaces Windows reports. If a shared receiver presents multiple mice as a single device, the app cannot separate them. Some touchpads, pens, and remote controllers lack usable device IDs.
+• Targets must accept standard mouse messages in their client areas. Pop-up menus, window frames, elevated apps, and games that read the system cursor position or Raw Input directly may behave differently or ignore events. Test in a practice window first. Avoid password fields and other sensitive windows.
+• If you lose sight of a pointer, check whether the target is covered, minimized, or in the foreground. Closing a target, losing workspace focus, or unplugging a paired device can stop the affected session.
+• Settings stay under %LOCALAPPDATA%\SickPointer. The language.txt file stores a manual language choice. The devices.json file stores device ID hashes, pointer speed, and keyboard options. The pointers.json file stores appearance settings and custom sets. PointerFiles holds copies of manually imported cursors. The cursor-index.json file records the paths of additional local cursors. SICK Pointer does not log typed text or screen contents.

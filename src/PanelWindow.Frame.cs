@@ -36,7 +36,7 @@ public partial class PanelWindow
         SidebarWidth.Width = new GridLength(folded ? 66 : 216);
         Brand.Visibility = SidePointers.Visibility = HelpLabel.Visibility =
             folded ? Visibility.Collapsed : Visibility.Visible;
-        SideToggle.ToolTip = folded ? "展开侧栏" : "收起侧栏";
+        SideToggle.ToolTip = folded ? T("ExpandSidebar") : T("CollapseSidebar");
     }
     void MinimizePanel(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
     void ZoomPanel(object sender, RoutedEventArgs e)
@@ -55,7 +55,7 @@ public partial class PanelWindow
         CancelLearn("");
         var guide = new Window
         {
-            Title = "SICK Pointer · 使用说明",
+            Title = T("GuideTitle"),
             Owner = this,
             Width = 560,
             Height = Math.Min(562, ActualHeight),
@@ -70,7 +70,7 @@ public partial class PanelWindow
         var dock = new DockPanel { Margin = new Thickness(25, 18, 25, 20) };
         var close = new WpfButton
         {
-            Content = "知道了",
+            Content = T("GotIt"),
             IsDefault = true,
             IsCancel = true,
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -83,12 +83,12 @@ public partial class PanelWindow
         var content = new StackPanel();
         foreach (var (title, description) in new[]
         {
-            ("双指针练习", "点“开始练习”。你在左边按住鼠标画线，B 在右边自动操作。两窗都需要保持可见，关闭任意一个即可结束。"),
-            ("独立鼠标", "选择一个窗口，点“＋ 开启鼠标”。可重复添加，每只鼠标有自己的目标和连接名。点行内“停止”只关闭这一只。"),
-            ("键盘控制与本机接口", "选中一只鼠标，点“键盘控制”。方向键移动，空格左击，X 右击，PgUp / PgDn 滚动。按 Esc 或切换窗口退出键控。也可把连接名交给信任的本机程序。"),
-            ("实体键鼠", "配对 A 和 B，点“＋ 添加鼠标”继续配对更多设备。每只鼠标需选择不同的可见窗口。只有一只鼠标时可用另一把键盘控制 B。"),
-            ("更换外观", "在指针库选择 A、B 或右侧下拉框中的其他鼠标。可点单个图案或“整套应用”，也可以添加 CUR、ANI、ZIP 和文件夹。"),
-            ("紧急停止", "Ctrl + Alt + F9 停止控制台的全部鼠标。实体键鼠模式还可按 Esc 或 F12 退出。")
+            (T("TrialTab"), T("GuideTrial")),
+            (T("LocalTab"), T("GuideLocal")),
+            (T("GuideKeyboardTitle"), T("GuideKeyboard")),
+            (T("DevicesTab"), T("GuideDevices")),
+            (T("Appearance"), T("GuideAppearance")),
+            (T("EmergencyStop"), T("GuideStop"))
         })
         {
             content.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 6) });

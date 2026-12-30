@@ -70,7 +70,7 @@ internal sealed class LocalPointer : IDisposable
                             Connected = true;
                             return ++generation;
                         }, DispatcherPriority.Normal, token);
-                        if (access == 0) throw new IOException("鼠标正在由键盘控制。");
+                        if (access == 0) throw new IOException(T("KeyboardBusy"));
                         var buffer = new byte[2048];
                         int pending = 0;
                         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -113,7 +113,7 @@ internal sealed class LocalPointer : IDisposable
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ObjectDisposedException)
         {
-            Error = "本地控制连接已中断，请重新开启。";
+            Error = T("PipeError");
         }
     }
     static string Deny(string error) => JsonSerializer.Serialize(new { ok = false, error });

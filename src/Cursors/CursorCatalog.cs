@@ -19,13 +19,13 @@ internal sealed class CursorCatalog
 
     internal CursorCatalog(CursorStore store, PointerSettings settings, IEnumerable<string>? additional = null)
     {
-        Themes.Add(new("sick", "SICK 原生", PackSource.Builtin,
-            [new(new(CursorAsset.Mint, "薄荷绿", CursorAsset.Mint, false, false)),
-             new(new(CursorAsset.Orange, "珊瑚橙", CursorAsset.Orange, false, false)),
-             new(new(CursorAsset.Automatic, "按鼠标配色", CursorAsset.Automatic, false, false))]));
+        Themes.Add(new("sick", T("BuiltIn"), PackSource.Builtin,
+            [new(new(CursorAsset.Mint, T("Mint"), CursorAsset.Mint, false, false)),
+             new(new(CursorAsset.Orange, T("Coral"), CursorAsset.Orange, false, false)),
+             new(new(CursorAsset.Automatic, T("SeatColor"), CursorAsset.Automatic, false, false))]));
         Registered();
-        AddLocal(WindowsFolder, "Windows 其他指针", false);
-        AddLocal(LocalFolder, "Windows 辅助功能", true);
+        AddLocal(WindowsFolder, T("WindowsOther"), false);
+        AddLocal(LocalFolder, T("WindowsAccessible"), true);
         AddTemplates();
         var paths = additional ?? store.Index();
         foreach (var group in paths.Where(LocalPath).GroupBy(p => Path.GetDirectoryName(p)!, StringComparer.OrdinalIgnoreCase)
@@ -60,7 +60,7 @@ internal sealed class CursorCatalog
             else Offline++;
         }
         Unique.AddRange(byHash.Values.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase));
-        Themes.Add(new(AllId, "全部指针", PackSource.All, Unique.Select(a => new CursorItem(a)).ToList()));
+        Themes.Add(new(AllId, T("AllCursors"), PackSource.All, Unique.Select(a => new CursorItem(a)).ToList()));
     }
 
     void AddTemplates()
@@ -78,7 +78,7 @@ internal sealed class CursorCatalog
             }
             catch (Exception e) when (CursorStore.Expected(e)) { Skipped++; }
         }
-        if (entries.Count != 0) Themes.Add(new(WindowsTemplates.Id, "Windows 矢量", PackSource.Local, entries));
+        if (entries.Count != 0) Themes.Add(new(WindowsTemplates.Id, T("WindowsVector"), PackSource.Local, entries));
     }
 
     internal CursorChoice Normalize(int seat, CursorChoice choice)
@@ -160,7 +160,7 @@ internal sealed class CursorCatalog
                     if (!parent.Equals(WindowsFolder, StringComparison.OrdinalIgnoreCase) &&
                         !parent.Equals(LocalFolder, StringComparison.OrdinalIgnoreCase)) name = Path.GetFileName(parent);
                 }
-                name = name.Length == 0 ? "当前系统方案" : "当前系统 · " + name;
+                name = name.Length == 0 ? T("CurrentScheme") : T("CurrentPrefix") + name;
             }
             Themes.Add(new(id, name, current ? PackSource.Current : PackSource.Registered, entries));
         }

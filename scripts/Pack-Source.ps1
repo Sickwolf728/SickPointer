@@ -5,8 +5,12 @@ Push-Location -LiteralPath $root
 try {
     $parts=@('README.md','SickPointer.sln','.gitignore','.gitattributes','src','sdk','scripts','tests','docs')
     $files=$parts | ForEach-Object {Get-ChildItem -LiteralPath $_ -File -Recurse} |
-        Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' -and $_.Extension -in '.md','.sln','.cs','.csproj','.manifest','.ico','.xaml','.ps1','.cjs','.gitignore','.gitattributes' -or
-            ($_.DirectoryName -eq (Join-Path $root 'docs') -and $_.Name -in '快速开始.txt','SickPointer.gif','Independent.png') }
+        Where-Object {
+            $rel=[IO.Path]::GetRelativePath($root,$_.FullName).Replace('\','/')
+            $rel -match '^src/Languages/(zh|en|ja|ko|es)\.json$' -or
+            $rel -match '^docs/(快速开始\.txt|START\.txt|((en|ja|ko|es)/)?(SickPointer\.gif|Independent\.png)|(en|ja|ko|es)/QUICKSTART\.txt)$' -or
+            ($rel -notmatch '/(obj|bin)/' -and $_.Extension -in '.md','.sln','.cs','.csproj','.manifest','.ico','.xaml','.ps1','.cjs','.gitignore','.gitattributes')
+        }
     $out=Join-Path $root 'SickPointer-source.zip'
     $stream=[IO.File]::Create($out)
     try {
