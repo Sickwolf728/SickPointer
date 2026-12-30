@@ -1,0 +1,13 @@
+global using System;
+global using System.Collections.Generic;
+global using System.Linq;
+global using System.Text;
+global using System.Runtime.InteropServices;
+global using System.Diagnostics;
+global using System.IO;
+global using System.Threading;
+global using System.Threading.Tasks;
+global using Point = System.Drawing.Point;
+global using Rect = System.Drawing.Rectangle;
+global using Forms = System.Windows.Forms;
+global using Drawing = System.Drawing;
